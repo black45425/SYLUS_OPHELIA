@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070c18">
+  <meta name="description" content="Sylus & Ophelia — 캐릭터와 이야기, 팬아트를 위한 개인 아카이브.">
+  <title>Sylus & Ophelia — Personal Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ========== THEME: 색상은 이 부분에서 손쉽게 수정할 수 있습니다 ========== */
+    :root {
+      --ink: #111216;
+      --ink-soft: #26282e;
+      --paper: #f1f0ec;
+      --paper-alt: #e9e7e2;
+      --white: #fcfbf7;
+      --muted: #777671;
+      --teal: #55777c;
+      --wine: #743e49;
+      --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --sans: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+      --site-width: 1400px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 85px; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); font-size: 15px; font-weight: 400; line-height: 1.75; overflow-x: hidden; }
+    body.modal-open { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    img { display: block; max-width: 100%; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #a9c5c8; outline-offset: 4px; }
+    ::selection { color: white; background: var(--teal); }
+    .shell { width: min(calc(100% - 88px), var(--site-width)); margin: 0 auto; }
+    .eyebrow { margin: 0; font-size: 10px; font-weight: 500; line-height: 1.6; letter-spacing: .2em; text-transform: uppercase; }
+    .section-number { font-family: var(--serif); font-style: italic; font-size: 16px; letter-spacing: 0; }
+    .section-topline { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom: 47px; padding-bottom: 18px; border-bottom: 1px solid currentColor; }
+    .display { margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -.045em; line-height: .92; }
+    .muted { color: var(--muted); }
+    .visually-hidden { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important; white-space:nowrap !important; border:0 !important; }
+
+    /* ========== ECLIPSE / 첫 화면 ========== */
+    .hero {
+      --edge:clamp(30px,4.2vw,104px); --horizon:77%;
+      height:100vh; height:100svh; min-height:540px; width:100%; position:relative;
+      overflow:hidden; isolation:isolate; background:radial-gradient(ellipse at 50% 77%, #283963, #070c18 68%); color:#f5f5f3;
+    }
+    .eclipse-scene, #sky {position:absolute; inset:0; width:100%; height:100%; display:block;}
+    #sky {touch-action:pan-y pinch-zoom; cursor:grab;}
+    #sky:active {cursor:grabbing;}
+    .hero button, .cover-close {appearance:none; padding:0; border:0; background:none; color:inherit; cursor:pointer;}
+    .site-header {position:absolute; z-index:4; top:0; left:var(--edge); right:var(--edge);}
+    .header-inner, .brand, .nav, .sky-tools, .hero-bottom, .chooser, .chapter-link, .open-cover, .scroll-down {display:flex; align-items:center;}
+    .header-inner {height:clamp(66px,10svh,100px); gap:clamp(22px,2.6vw,58px);}
+    .brand {margin-right:auto; gap:10px; font:500 25px/1 var(--serif); letter-spacing:-.04em; white-space:nowrap;}
+    .brand em {font-style:normal; font-size:.82em; color:#acb6c9; margin:0 1px;}
+    .nav {gap:clamp(18px,2.65vw,54px);}
+    .nav a, .hero-kicker, .archive-year, .open-cover span, .scroll-down {font:400 10px/1.4 var(--sans); text-transform:uppercase; letter-spacing:.2em;}
+    .nav a {display:inline-flex; align-items:center; height:44px; letter-spacing:.17em; color:#eceff9; position:relative;}
+    .nav a::after {content:''; position:absolute; height:1px; bottom:6px; left:0; right:.17em; background:currentColor; transform:scaleX(0); transition:transform .3s;}
+    .nav a:hover::after {transform:scaleX(1);}
+    .sky-tools {margin-right:-10px; position:relative; padding-left:clamp(12px,1.5vw,28px);}
+    .sky-tools::before {content:''; width:1px; height:18px; left:0; position:absolute; background:#d7e1f664;}
+    .sky-tools button {height:44px; width:41px; display:grid; place-items:center;}
+    .sky-tools svg {width:24px; transition:transform .4s;}
+    .sky-tools button:hover svg {transform:scale(1.12);}
+    #menu-toggle, #motion .play, #motion.still .pause {display:none;}
+    #motion.still .play {display:block;}
+    .hero-layout {position:absolute; left:var(--edge); top:15%; pointer-events:none; text-shadow:0 2px 24px #010516;}
+    .hero-title {font:400 clamp(48px,min(5.55vw,9.45svh),142px)/.81 var(--serif); letter-spacing:-.063em; margin:0;}
+    .hero-title em {padding-left:.12em; white-space:nowrap;}
+    .hero-kicker {display:flex; width:fit-content; align-items:center; gap:13px; font-size:clamp(8px,.72vw,12px); margin:24px 0 0 .45em; letter-spacing:.25em; color:#ccd6e9;}
+    .hero-kicker::before {content:''; width:2.9em; height:1px; background:currentColor; opacity:.7;}
+    .archive-year {position:absolute; top:44%; right:var(--edge); writing-mode:vertical-rl; display:flex; gap:18px; align-items:center; color:#bdcbe4; font-size:9px; letter-spacing:.3em; pointer-events:none;}
+    .archive-year::before,.archive-year::after {content:''; display:block; width:1px; height:38px; background:linear-gradient(transparent,currentColor);}
+    .archive-year::after {transform:rotate(180deg);}
+    .hero-bottom {position:absolute; inset:var(--horizon) var(--edge) 0; justify-content:space-between; pointer-events:none;}
+    .hero-bottom > * {pointer-events:auto;}
+    .open-cover,.scroll-down {gap:16px; min-height:48px; letter-spacing:.25em;}
+    .open-cover img {width:clamp(40px,3.4vw,64px); aspect-ratio: .81; object-fit:cover; border-radius:50% 50% 0 0; outline:1px solid #cddcff66; outline-offset:3px; transition:filter .35s,outline-color .35s;}
+    .open-cover:hover img {filter:brightness(1.22); outline-color:#fff;}
+    .scroll-down svg, .chooser button svg, .chapter-link svg {transition:transform .3s;}
+    .scroll-down:hover svg {transform:translateY(4px);}
+    .chooser {position:absolute; left:50%; top:49%; transform:translate(-50%,-50%); justify-content:center;}
+    .chooser button {display:grid; place-items:center; width:clamp(62px,6vw,96px); height:56px;}
+    .chooser button svg {width:72%; max-width:62px;}
+    #chapter-next:hover svg {transform:translateX(5px);}
+    #chapter-prev:hover svg {transform:translateX(-5px);}
+    .selection {width:clamp(180px,15vw,275px); text-align:center; position:relative;}
+    .chapter-link {height:56px; justify-content:center; gap:.34em; font:400 clamp(32px,2.9vw,62px)/1 var(--serif); letter-spacing:-.04em; white-space:nowrap;}
+    .chapter-link svg {width:.36em; height:.36em; margin-top:-.13em;}
+    .chapter-link:hover svg {transform:translate(3px,-3px);}
+    .phase-marks {position:absolute; top:calc(100% + clamp(4px,1.2svh,18px)); width:100%; display:flex; align-items:center; justify-content:center; gap:12px;}
+    .phase-marks i {display:block; width:3px; height:3px; transform:rotate(45deg); background:#adbddb87; transition:background .35s,transform .35s;}
+    .phase-marks i.current {transform:rotate(45deg) scale(1.85); background:white; box-shadow:0 0 6px #abceff;}
+    @media (max-aspect-ratio: 29/20) {
+      .hero-layout {top:13%;}
+      .hero-title {font-size:min(5.85vw,8.5svh);}
+      .hero-kicker {margin-top:19px;}
+      .archive-year {display:none;}
+    }
+    @media (max-aspect-ratio: 11/10), (max-width:700px) {
+      .hero-layout {top:13%; left:0; width:100%; text-align:center;}
+      .hero-title {font-size:min(9.6vw,8.2svh); line-height:.96;}
+      .hero-title br {display:none;}
+      .hero-title em {padding-left:.22em;}
+      .hero-kicker {margin:14px auto 0; justify-content:center; font-size:9px;}
+      .hero-kicker::after {content:'';width:2.9em; height:1px; background:currentColor; opacity:.7;}
+    }
+    @media (max-width:800px) {
+      .hero {--edge:24px;}
+      .brand {font-size:22px; gap:6px;}
+      .brand svg {width:29px;}
+      .sky-tools {padding:0;}
+      .sky-tools::before {display:none;}
+      #menu-toggle {display:grid;}
+      .header-inner {height:72px;}
+      .nav {display:none; position:absolute; top:96%; right:0; flex-direction:column; gap:0; align-items:stretch; width:190px; padding:12px 23px; background:#080f20fa; border:1px solid #b8c5eb42; box-shadow:0 20px 60px #0005;}
+      .nav.visible {display:flex;}
+      .nav a {font-size:11px;}
+      .open-cover span,.scroll-down span {display:none;}
+    }
+    @media (max-width:600px) {
+      .hero {min-height:570px; --edge:21px; --horizon:74%;}
+      .hero-layout {top:14%;}
+      .hero-title {font-size:min(15vw,8.4svh); line-height:.83;}
+      .hero-title br {display:initial;}
+      .hero-title em {padding:0;}
+      .hero-kicker {margin-top:20px; font-size:8px; letter-spacing:.24em;}
+      .hero-bottom {align-items:flex-end; padding-bottom:clamp(15px,3svh,34px);}
+      .open-cover span, .scroll-down span {display:block; font-size:8px;}
+      .open-cover,.scroll-down {gap:10px; min-height:44px;}
+      .open-cover img {width:26px; outline-offset:2px;}
+      .scroll-down svg {width:10px; height:24px;}
+      .chooser {top:35%;}
+      .selection {width:min(46vw,210px);}
+      .chapter-link {font-size:clamp(27px,7.4vw,34px);}
+      .phase-marks {top:98%; gap:10px;}
+      .chooser button {width:15vw;}
+    }
+    @media (max-height:520px) and (min-aspect-ratio: 13/10) {
+      .hero {min-height:360px; --horizon:76%;}
+      .header-inner {height:50px;}
+      .hero-layout {left:var(--edge); width:auto; top:18%; text-align:left;}
+      .hero-title {font-size:5.6vw; line-height:.84;}
+      .hero-title br {display:initial;}
+      .hero-kicker {font-size:7px; margin-top:14px;}
+      .hero-kicker::after {display:none;}
+      .archive-year {display:none;}
+      .chapter-link {font-size:28px;}
+      .phase-marks {top:90%;}
+      .open-cover img {width:30px;}
+      .hero-bottom {align-items:center; padding-bottom:0;}
+      .chooser {top:45%;}
+    }
+
+    @media (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) and (min-width:701px) {
+      .hero-kicker {font-size:8px; letter-spacing:.17em;}
+      .hero-kicker::before {width:1.8em;}
+    }
+    @media (min-width:601px) and (max-height:680px) and (max-width:700px) and (min-aspect-ratio: 11/10) {
+      .hero-layout {top:15%;}
+      .hero-title {font-size:6.8svh;}
+      .hero-kicker {margin-top:9px; font-size:8px;}
+    }
+    @media (max-height:670px) and (max-width:600px) and (max-aspect-ratio: 13/10) {
+      .hero-title {font-size:min(13vw,7.4svh);}
+      .hero-kicker {margin-top:15px;}
+    }
+    @media (max-height:520px) and (min-aspect-ratio: 13/10) {
+      .hero-title {font-size:min(5.4vw,9svh);}
+      .hero-kicker {font-size:7px; letter-spacing:.16em;}
+      .hero-kicker::before {display:none;}
+      .hero-layout {top:19%;}
+    }
+    /* ========== COVER / 기존 페이지의 표지 ========== */
+        /* ========== HERO / NAVIGATION ========== */
+    .cover { position:relative; min-height:min(830px,100svh); min-height:max(620px,min(830px,100svh)); background: var(--ink); color:var(--white); overflow:hidden; isolation:isolate; }
+    .cover::before { content:''; position:absolute; inset:0; z-index:-2; background-image:linear-gradient(90deg,rgba(9,10,13,.88) 0%,rgba(10,11,14,.68) 40%,rgba(10,11,14,.16) 100%),var(--cover-image); background-size:cover; background-position:center; opacity:.95; }
+    .cover::after {content:'';position:absolute;inset:0;z-index:-1;opacity:.25;pointer-events:none;background:radial-gradient(circle at 80% 25%,rgba(117,132,134,.18),transparent 50%),linear-gradient(0deg,rgba(0,0,0,.6),transparent 35%);}
+    .cover-portrait { position:absolute; z-index:0; height:100%; max-height:820px; width:auto; max-width:62%; right:max(2%,calc((100vw - var(--site-width))/2)); bottom:-2%; object-fit:contain; object-position:right bottom; filter:drop-shadow(0 12px 50px rgba(0,0,0,.25)); pointer-events:none; animation:riseIn 1.3s ease both; }
+    .cover-layout { min-height:calc(max(620px,min(830px,100svh)) - 86px); display:flex; flex-direction:column; justify-content:center; align-items:flex-start; position:relative; z-index:2; padding-top:95px; padding-bottom:126px; }
+    .cover-kicker {color:#c4cbcd;margin-bottom:35px;}
+    .cover-title { font-family:var(--serif); font-size:clamp(88px,11vw,170px); font-weight:400; line-height:.73; letter-spacing:-.072em; margin:0 0 40px; text-shadow:0 4px 40px rgba(0,0,0,.2); }
+    .cover-title span { display:block; }
+    .cover-title span:last-child { font-style:italic; padding-left:.42em; }
+    .cover-desc { max-width:360px; padding-top:20px; border-top:1px solid rgba(255,255,255,.45); color:#c5c4c2; font-size:12px; font-weight:300; line-height:1.9; }
+    .cover-bottom { display:flex; align-items:center; justify-content:space-between; position:absolute; bottom:46px; left:0; right:0; color:#c8c5c1; }
+    .cover-bottom a {font-size:11px;letter-spacing:.12em;}
+    .cover-bottom .scroll-mark {display:inline-block; margin-left:14px; font-size:20px; font-weight:300; vertical-align:middle;}
+
+    @media (max-width:980px) {
+      .cover-portrait {right:-6%;max-width:72%;opacity:.74;}
+      .cover-title {font-size:clamp(80px,13vw,130px);}
+    }
+    @media (max-width:700px) {
+      .cover {min-height:690px;min-height:100svh;}
+      .cover::before {background-position:center;}
+      .cover-portrait {
+  width: 78%;
+  height: auto;
+  max-width: none;
+  max-height: 55svh;
+  right: 0;
+  bottom: 0;
+  opacity: .78;
+  object-fit: contain;
+  object-position: right bottom;
+}
+      .cover-layout  {
+  min-height: calc(100svh - 68px);
+  padding-top: clamp(88px, 12svh, 125px);
+  padding-bottom: 100px;
+  justify-content: flex-start;
+}
+      .cover-kicker {
+  margin-bottom: 24px;
+  max-width: 210px;
+  line-height: 1.8;
+}
+      .cover-title {
+  font-size: clamp(69px, 15vw, 88px);
+  margin-bottom: 28px;
+}
+      .cover-title span:last-child {padding-left:.15em;}
+      .cover-desc {
+  font-size: 11px;
+  max-width: 245px;
+}
+      .cover-bottom {bottom:26px;}
+      .cover-bottom .eyebrow {font-size:9px;}
+    }
+
+    dialog.cover {--cover-image:url('images/main_banner.png'); position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; min-height:0; margin:0; border:0; padding:0; overflow:auto;}
+    .cover::backdrop {background:#090a0d;}
+    .cover .cover-layout {min-height:100%; padding-block:115px;}
+    .cover-close {position:absolute; z-index:4; top:22px; right:4%; width:48px; height:48px; display:grid; place-items:center; border:1px solid #ffffff60; border-radius:50%; background:#0b102240;}
+    @media (max-width:700px) {
+      .cover .cover-layout {padding:clamp(78px,14svh,140px) 0 100px;}
+      .cover .cover-title {font-size:clamp(58px,16vw,88px);}
+      .cover .cover-kicker {margin-bottom:24px;}
+      .cover .cover-bottom {text-shadow:0 1px 5px #020309;}
+      .cover-close {top:12px;}
+    }
+
+    /* ========== ABOUT / INTRO ========== */
+    .about { padding:126px 0 142px; background:var(--paper); }
+    .about .section-topline { color:#696862; }
+    .about-grid {display:grid;grid-template-columns:minmax(0, .95fr) minmax(0, 1.05fr);gap:clamp(48px,8vw,148px);align-items:center;}
+    .about-image-wrap {
+  position: relative;
+  padding: 0;
+}
+
+.about-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0;
+  background: transparent;
+  filter: none;
+}
+    .about-content .eyebrow {color:var(--teal); margin-bottom:28px;}
+    .about-heading {font-size:clamp(64px,8vw,118px);margin-bottom:36px;}
+    .about-heading em {font-weight:400;}
+    .about-lead {font-size:16px; line-height:2; max-width:430px; margin:0 0 28px; word-break:keep-all;}
+    .about-text {margin:0 0 40px; max-width:470px; font-size:13px; line-height:2; color:#686764; word-break:keep-all;}
+    .original-content {padding-top:25px;border-top:1px solid #c9c7c2; display:grid; gap:18px;}
+    .original-content img {width:auto; max-width:100%; max-height:260px; object-fit:contain; object-position:left top;}
+    .original-content .original-quote {max-height:72px;max-width:250px;}
+    .text-link {display:inline-flex;align-items:center;gap:20px; margin-top:40px; font-size:11px;letter-spacing:.12em; text-transform:uppercase; padding-bottom:9px;border-bottom:1px solid var(--ink);}
+    .text-link:hover {color:var(--teal);border-color:var(--teal);}
+
+    /* ========== CHARACTER DOSSIER ========== */
+    .dossier {background:var(--paper-alt);padding:120px 0 138px;}
+    .dossier .section-topline {color:#74716c;}
+    .dossier-heading {display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:46px;}
+    .dossier-heading h2 {font-size:clamp(69px,9vw,135px);}
+    .dossier-heading p {margin:0 0 7px; max-width:280px; font-size:12px;line-height:1.85;color:#706f6a;word-break:keep-all;}
+    .dossier-tabs {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+    .dossier-tab {border:1px solid #c5c1bb;background:transparent;color:#292a2d;cursor:pointer;text-align:left;padding:24px 27px 20px;display:flex;flex-direction:column;gap:32px;min-height:122px;transition:background .25s,color .25s,border-color .25s;}
+    .dossier-tab:hover {border-color:#777b7c;}
+    .dossier-tab[aria-selected="true"] {color:#fff;background:var(--ink);border-color:var(--ink);}
+    .tab-index {font-family:var(--serif);font-style:italic;font-size:19px;line-height:1;}
+    .tab-label {display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;}
+    .tab-plus {font-size:18px; font-weight:300;line-height:1;}
+    .tab-panel {background:#f8f7f3; min-height:340px; padding:55px clamp(25px,6vw,90px) 75px; border:1px solid #d8d5cf;}
+    .tab-panel[hidden] {display:none;}
+    .panel-header {display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:22px;border-bottom:1px solid #cfccc5;color:#72706b;}
+    .panel-body {display:flex;align-items:flex-start;justify-content:center;max-width:860px;margin:55px auto 0;}
+    .panel-body img {width:auto;max-width:100%;height:auto;object-fit:contain;}
+    .panel-note {font-size:11px;color:#73716d;text-align:center; margin:28px 0 0;}
+
+    /* ========== GALLERY ========== */
+    .works {background:var(--ink-soft);color:var(--white);padding:120px 0 138px;}
+    .works .section-topline {color:#9da0a3;}
+    .works-heading {display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:60px;}
+    .works-heading h2 {font-size:clamp(68px,10vw,144px);}
+    .works-heading p {font-size:12px;color:#aaaeb1;max-width:260px;line-height:1.8;margin:0 0 7px;}
+    .works-grid {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:46px 22px;align-items:start;}
+    .artwork {grid-column:span 4;margin:0;min-width:0;}
+    .artwork:nth-child(1),.artwork:nth-child(7) {grid-column:span 7;}
+    .artwork:nth-child(2),.artwork:nth-child(6) {grid-column:span 5;}
+    .artwork:nth-child(3),.artwork:nth-child(4),.artwork:nth-child(5) {grid-column:span 4;}
+    .artwork button {display:block;border:0;padding:0;width:100%;background:#393c42;cursor:zoom-in;overflow:hidden;text-align:left;}
+    .artwork img {width:100%;height:auto;aspect-ratio:4/4.6;object-fit:cover;transition:transform .5s ease,filter .5s ease;}
+    .artwork:nth-child(1) img,.artwork:nth-child(7) img {aspect-ratio:7/5.4;}
+    .artwork:nth-child(2) img,.artwork:nth-child(6) img {aspect-ratio:5/6.4;}
+    .artwork button:hover img {transform:scale(1.04);filter:brightness(1.08);}
+    .artwork figcaption {display:flex;justify-content:space-between;gap:20px;margin-top:13px;color:#a4a6a8;font-size:10px;letter-spacing:.12em;text-transform:uppercase;}
+    .artwork figcaption strong {color:#ecebea;font-weight:500;}
+    
+/* ==================================
+   LIVING GALLERY — HOVER PREVIEW
+================================== */
+
+.artwork button {
+  position: relative;
+}
+
+/* 이미지 위에 나타나는 안내 문구 */
+.artwork button::after {
+  content: "VIEW WORK ↗";
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 10px 14px;
+
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .16em;
+
+  background: rgba(18,19,23,.84);
+  color: #f1f0ec;
+
+  opacity: 0;
+  transform: translateY(10px);
+
+  transition:
+    opacity .35s ease,
+    transform .35s ease;
+
+  pointer-events: none;
+}
+
+.artwork button:hover::after,
+.artwork button:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.artwork button:focus-visible img {
+  transform: scale(1.04);
+  filter: brightness(1.08);
+}
+
+/* 움직임을 줄이도록 설정한 사용자 배려 */
+@media (prefers-reduced-motion: reduce) {
+  .artwork button::after {
+    transition: none;
+    transform: none;
+  }
+
+  .artwork button:focus-visible img {
+    transform: none;
+  }
+}
+
+    .works-footer {display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:40px;margin-top:65px;border-top:1px solid #56585c;color:#a6a7a9;font-size:10px;letter-spacing:.1em;}
+
+    /* ========== CONTACT / FOOTER ========== */
+    .site-footer {background:#141518;color:#ecece9;padding:100px 0 38px;}
+    .footer-top {display:flex;justify-content:space-between;align-items:end;gap:30px;padding-bottom:80px;}
+    .footer-heading {font-family:var(--serif);font-size:clamp(62px,10vw,140px);line-height:.9;letter-spacing:-.045em;font-weight:400;margin:28px 0 0;}
+    .footer-heading em {font-weight:400;}
+    .footer-social {border-bottom:1px solid #8f9090;padding-bottom:12px;min-width:190px;display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.12em;}
+    .footer-social:hover {color:#b8cecf;border-color:#b8cecf;}
+    .footer-bottom {display:flex;justify-content:space-between;gap:25px;align-items:center;padding-top:22px;border-top:1px solid #424448;font-size:10px;letter-spacing:.08em;color:#98999b;}
+
+    /* ========== MODAL ========== */
+    .lightbox[hidden] {display:none;}
+    .lightbox {position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(6,7,9,.96);padding:70px 78px;}
+    .lightbox-image {max-width:100%;max-height:calc(100dvh - 140px);object-fit:contain;box-shadow:0 20px 90px rgba(0,0,0,.25);}
+    .lightbox-close,.lightbox-arrow {position:absolute;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#fff;cursor:pointer;}
+    .lightbox-close {top:22px;right:24px;width:43px;height:43px;font-size:23px;}
+    .lightbox-arrow {top:50%;transform:translateY(-50%);width:42px;height:68px;font-size:28px;font-family:var(--serif);}
+    .lightbox-arrow.prev {left:20px;}.lightbox-arrow.next {right:20px;}
+    .lightbox-close:hover,.lightbox-arrow:hover {background:rgba(255,255,255,.15);}
+    .lightbox-counter {position:absolute;bottom:24px;left:0;right:0;text-align:center;color:#aaa;font-size:11px;letter-spacing:.15em;}
+
+    @keyframes riseIn {from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+    .reveal {opacity:1;transform:none;}
+    .reveal.is-visible {animation:fadeReveal .7s ease both;}
+    @keyframes fadeReveal {from{opacity:.3;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @media (max-width:980px) {
+      .about-grid {gap:50px;}
+      .about-heading {font-size:85px;}
+      .dossier-heading,.works-heading {align-items:start;flex-direction:column;gap:18px;}
+    }
+    @media (max-width:700px) {
+      html {scroll-padding-top:65px;}
+      .shell {width:min(calc(100% - 36px),var(--site-width));}
+      .about,.dossier,.works {padding:80px 0 90px;}
+      .section-topline {margin-bottom:36px;}
+      .about-grid {grid-template-columns:1fr;gap:48px;}
+      .about-image-wrap {max-width:460px;margin:0 auto;}
+      .about-heading {font-size:clamp(73px,15vw,112px);margin-bottom:26px;}
+      .about-content .eyebrow {margin-bottom:16px;}
+      .about-lead {font-size:14px;}
+      .about-text {font-size:12px;}
+      .dossier-heading h2,.works-heading h2 {font-size:clamp(66px,15vw,107px);}
+      .dossier-tabs {gap:7px;}
+      .dossier-tab {min-height:94px;padding:14px 11px;gap:21px;}
+      .tab-label {font-size:9px;letter-spacing:.01em;}
+      .tab-index {font-size:17px;}
+      .tab-plus {display:none;}
+      .tab-panel {padding:24px 16px 42px;min-height:260px;}
+      .panel-body {margin-top:25px;}
+      .works-heading {margin-bottom:38px;}
+      .works-grid {gap:28px 12px;}
+      .artwork,.artwork:nth-child(n) {grid-column:span 6;}
+      .artwork:nth-child(1),.artwork:nth-child(7) {grid-column:span 12;}
+      .artwork:nth-child(n) img {aspect-ratio:4/5;}
+      .artwork:nth-child(1) img,.artwork:nth-child(7) img {aspect-ratio:6/4.5;}
+      .artwork figcaption {font-size:9px;gap:8px;}
+      .artwork figcaption span {display:none;}
+      .footer-top {flex-direction:column;align-items:flex-start;padding-bottom:55px;}
+      .footer-heading {font-size:clamp(75px,15vw,118px);}
+      .footer-bottom {flex-direction:column;align-items:flex-start;gap:8px;}
+      .site-footer {padding-top:75px;}
+      .lightbox {padding:72px 13px;}
+      .lightbox-image {max-height:calc(100dvh - 155px);}
+      .lightbox-arrow {top:auto;bottom:15px;transform:none;height:43px;}
+      .lightbox-arrow.prev {left:18px;}.lightbox-arrow.next {right:18px;}
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
+      .reveal {opacity:1;transform:none;}
+    }
+    
+    /* 터치 환경에서는 hover 문구를 강제로 띄우지 않습니다. */
+    @media (hover: none) {
+      .artwork button:hover::after { opacity: 0; transform: translateY(10px); }
+      .artwork button:focus-visible::after { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 01. ECLIPSE / 원본 표지는 왼쪽 아래의 COVER 버튼으로 열 수 있습니다. -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="eclipse-scene" aria-hidden="true">
+      <canvas id="sky"></canvas>
+    </div>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="Sylus & Ophelia, 맨 위로">
+          <svg viewBox="-19 -19 38 38" width="34" height="34" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true">
+            <circle r="12.6"/><ellipse rx="6" ry="17.5" transform="rotate(48)"/>
+            <path d="M0-19Q1-1 11 0Q1 1 0 19Q-1 1-11 0Q-1-1 0-19" fill="currentColor" stroke="none"/>
+            <circle cx="-12" cy="4" r="1.6" fill="currentColor"/>
+          </svg>
+          <span>S <em>/</em> O.</span>
+        </a>
+        <nav id="main-menu" class="nav" aria-label="메인 메뉴">
+          <a href="#about">ABOUT</a>
+          <a href="#character">CHARACTER</a>
+          <a href="#works">WORKS</a>
+          <a href="#contact">CONTACT</a>
+        </nav>
+        <div class="sky-tools">
+          <button type="button" id="phase" aria-label="천체판 조명 전환" title="천체판 조명 전환">
+            <svg viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.15" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="8"/><path class="phase-disc" d="M14 6a8 8 0 0 0 0 16Z" fill="currentColor"/><path d="M14 1v3m0 20v3M1 14h3m20 0h3M4.8 4.8l2.1 2.1m14.2 14.2 2.1 2.1M4.8 23.2l2.1-2.1M21.1 6.9l2.1-2.1"/></svg>
+          </button>
+          <button type="button" id="motion" aria-label="움직임 멈추기" title="움직임 멈추기">
+            <svg viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.65" fill="none" aria-hidden="true"><path d="M10.5 7v14m7-14v14" class="pause"/><path d="M9 6v16l13-8z" class="play" /></svg>
+          </button>
+          <button type="button" id="menu-toggle" aria-expanded="false" aria-label="메뉴 열기" aria-controls="main-menu"><svg viewBox="0 0 26 26" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M2 9h22 M2 17h22"/></svg></button>
+        </div>
+      </div>
+    </header>
+    <div class="hero-layout">
+      <h1 class="hero-title" id="hero-title">Sylus<br><em>&amp; Ophelia.</em></h1>
+      <p class="hero-kicker">Personal Fan Archive</p>
+    </div>
+    <div class="archive-year" aria-hidden="true">ABMIM &nbsp; — &nbsp; 2026</div>
+    <div class="hero-bottom">
+      <button class="open-cover" type="button" aria-haspopup="dialog">
+        <img src="images/two.png" data-asset="two.png" alt="">
+        <span>Cover</span>
+      </button>
+      <div class="chooser" role="group" aria-label="목차 선택. 좌우 화살표 키로 이동">
+        <button type="button" id="chapter-prev" aria-label="이전 항목"><svg viewBox="0 0 54 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M53 8H2l10-6M2 8l10 6"/></svg></button>
+        <div class="selection">
+          <a class="chapter-link" href="#about"><span aria-live="polite" aria-atomic="true">About</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"/></svg></a>
+          <div class="phase-marks" aria-hidden="true"></div>
+        </div>
+        <button type="button" id="chapter-next" aria-label="다음 항목"><svg viewBox="0 0 54 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 8h51L42 2m10 6-10 6"/></svg></button>
+      </div>
+      <a class="scroll-down" href="#about"><span>Scroll</span><svg viewBox="0 0 14 38" width="14" height="38" fill="none" stroke="currentColor" aria-hidden="true"><path d="M7 1v35l-5-8m5 8 5-8"/></svg></a>
+    </div>
+  </section>
+  <dialog id="cover" class="cover" aria-labelledby="cover-title">
+    <button class="cover-close" type="button" aria-label="표지 닫기" autofocus><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" aria-hidden="true"><path d="M3 3l18 18M21 3 3 21"/></svg></button>
+    <img class="cover-portrait" src="images/two.png" alt="사일러스와 오필리아 일러스트레이션" data-asset="two.png">
+    <div class="shell cover-layout">
+      <p class="eyebrow cover-kicker">LOVE AND DEEPSPACE · PERSONAL FAN ARCHIVE</p>
+      <h2 class="cover-title" id="cover-title"><span>Sylus</span><span>&amp; Ophelia.</span></h2>
+      <p class="cover-desc">Characters, stories and visual works.<br>좋아하는 인물과 서사를 기록하는 개인 아카이브.</p>
+      <div class="cover-bottom">
+        <span class="eyebrow">ABMIM ARCHIVE — 2026</span>
+      </div>
+    </div>
+  </dialog>
+
+  <main>
+    <!-- 02. INTRODUCTION -->
+    <section class="about" id="about" aria-labelledby="about-heading">
+      <div class="shell">
+        <div class="section-topline eyebrow"><span><span class="section-number">01 /</span> INTRODUCTION</span><span>ABOUT THE ARCHIVE</span></div>
+        <div class="about-grid">
+          <div class="about-image-wrap reveal">
+            <img class="about-image" src="images/profile.png" data-asset="profile.png" alt="류이화 인물 이미지" loading="lazy">
+           
+          </div>
+          <div class="about-content reveal">
+            <p class="eyebrow">PERSONAL SPACE · SELECTED STORIES</p>
+            <h2 class="display about-heading" id="about-heading">Inside the<br><em>Archive.</em></h2>
+            
+            <!-- 기존 PNG 소개 자료를 그대로 보존했습니다. 향후 웹 텍스트로 옮겨도 좋습니다. -->
+            <div class="original-content" aria-label="기존 소개 이미지">
+              <img class="original-quote" src="images/main.png" data-asset="main.png" alt="기존 소개 문구 이미지" loading="lazy">
+              <img src="images/abmim.png" data-asset="abmim.png" alt="기존 메인 소개 내용" loading="lazy">
+            </div>
+            <a class="text-link" href="#character">EXPLORE CHARACTERS <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. CHARACTER DOSSIER -->
+    <section class="dossier" id="character" aria-labelledby="character-heading">
+      <div class="shell">
+        <div class="section-topline eyebrow"><span><span class="section-number">02 /</span> CHARACTER DOSSIER</span><span>RYU E-HWA</span></div>
+        <div class="dossier-heading reveal">
+          <h2 class="display" id="character-heading">Ryu E-Hwa.</h2>
+        </div>
+        <div class="dossier-tabs" role="tablist" aria-label="캐릭터 설정 분류">
+          <button class="dossier-tab" id="tab-profile" role="tab" aria-selected="true" aria-controls="panel-profile" tabindex="0" data-tab="profile"><span class="tab-index">01.</span><span class="tab-label">PROFILE <span class="tab-plus" aria-hidden="true">↗</span></span></button>
+          <button class="dossier-tab" id="tab-appearance" role="tab" aria-selected="false" aria-controls="panel-appearance" tabindex="-1" data-tab="appearance"><span class="tab-index">02.</span><span class="tab-label">APPEARANCE <span class="tab-plus" aria-hidden="true">↗</span></span></button>
+          <button class="dossier-tab" id="tab-personality" role="tab" aria-selected="false" aria-controls="panel-personality" tabindex="-1" data-tab="personality"><span class="tab-index">03.</span><span class="tab-label">PERSONALITY <span class="tab-plus" aria-hidden="true">↗</span></span></button>
+        </div>
+        <div class="tab-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" tabindex="0">
+          <div class="panel-header eyebrow"><span>01 / PROFILE</span><span>CHARACTER RECORD</span></div>
+          <div class="panel-body"><img src="images/info.png" data-asset="info.png" alt="류이화 기본 프로필 설정 자료" loading="lazy"></div>
+         
+        </div>
+        <div class="tab-panel" id="panel-appearance" role="tabpanel" aria-labelledby="tab-appearance" tabindex="0" hidden>
+          <div class="panel-header eyebrow"><span>02 / APPEARANCE</span><span>CHARACTER RECORD</span></div>
+          <div class="panel-body"><img src="images/face.png" data-asset="face.png" alt="류이화 외형 설정 자료" loading="lazy"></div>
+          
+        </div>
+        <div class="tab-panel" id="panel-personality" role="tabpanel" aria-labelledby="tab-personality" tabindex="0" hidden>
+          <div class="panel-header eyebrow"><span>03 / PERSONALITY</span><span>CHARACTER RECORD</span></div>
+          <div class="panel-body"><img src="images/person.png" data-asset="person.png" alt="류이화 성격 설정 자료" loading="lazy"></div>
+         
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. SELECTED WORKS -->
+    <section class="works" id="works" aria-labelledby="works-heading">
+      <div class="shell">
+        <div class="section-topline eyebrow"><span><span class="section-number">03 /</span> SELECTED WORKS</span><span>VISUAL ARCHIVE / 10 WORKS</span></div>
+        <div class="works-heading reveal">
+          <h2 class="display" id="works-heading">Visual<br><i>Archive.</i></h2>
+        </div>
+        <div class="works-grid" id="works-grid">
+          <figure class="artwork reveal"><button type="button" data-gallery="0" aria-label="DRINK 이미지 확대"><img src="images/drink.jpg" data-asset="drink.jpg" alt="DRINK 그래픽 작업" loading="lazy"></button><figcaption><strong>01 / DRINK</strong><span>VISUAL STUDY</span></figcaption></figure>
+          <figure class="artwork reveal"><button type="button" data-gallery="1" aria-label="BLUE HALFTONE 이미지 확대"><img src="images/blue_half_tone.jpg" data-asset="blue_half_tone.jpg" alt="BLUE HALFTONE 그래픽 작업" loading="lazy"></button><figcaption><strong>02 / BLUE HALFTONE</strong><span>VISUAL STUDY</span></figcaption></figure>
+          <figure class="artwork reveal"><button type="button" data-gallery="2" aria-label="PANTONE 이미지 확대"><img src="images/pantone.jpg" data-asset="pantone.jpg" alt="PANTONE 그래픽 작업" loading="lazy"></button><figcaption><strong>03 / PANTONE</strong><span>VISUAL STUDY</span></figcaption></figure>
+          <figure class="artwork reveal"><button type="button" data-gallery="3" aria-label="PLAYLIST 이미지 확대"><img src="images/playlist.jpg" data-asset="playlist.jpg" alt="PLAYLIST 그래픽 작업" loading="lazy"></button><figcaption><strong>04 / PLAYLIST</strong><span>VISUAL STUDY</span></figcaption></figure>
+          <figure class="artwork reveal"><button type="button" data-gallery="4" aria-label="UNTITLED 이미지 확대"><img src="images/untitle.jpg" data-asset="untitle.jpg" alt="UNTITLED 그래픽 작업" loading="lazy"></button><figcaption><strong>05 / UNTITLED</strong><span>VISUAL STUDY</span></figcaption></figure>
+          <figure class="artwork reveal"><button type="button" data-gallery="5" aria-label="EDIT 이미지 확대"><img src="images/edit.jpg" data-asset="edit.jpg" alt="EDIT 그래픽 작업" loading="lazy"></button><figcaption><strong>06 / EDIT</strong><span>VISUAL STUDY</span></figcaption></figure>
+          <figure class="artwork reveal"><button type="button" data-gallery="6" aria-label="SF 이미지 확대"><img src="images/SF.jpg" data-asset="SF.jpg" alt="SF 그래픽 작업" loading="lazy"></button><figcaption><strong>07 / SF</strong><span>VISUAL STUDY</span></figcaption></figure>
+          <figure class="artwork reveal"><button type="button" data-gallery="7" aria-label="Effect 이미지 확대"><img src="images/Effect.jpg" data-asset="Effect.jpg" alt="Effect 그래픽 작업" loading="lazy"></button><figcaption><strong>08 / Effect</strong><span>VISUAL STUDY</span></figcaption></figure>
+          <figure class="artwork reveal"><button type="button" data-gallery="8" aria-label="Effect 02 이미지 확대"><img src="images/Effect 02.jpg" data-asset="Effect 02.jpg" alt="Effect 02 그래픽 작업" loading="lazy"></button><figcaption><strong>09 / Effect 02</strong><span>VISUAL STUDY</span></figcaption></figure>
+          <figure class="artwork reveal"><button type="button" data-gallery="9" aria-label="Effect 03 이미지 확대"><img src="images/Effect 03.jpg" data-asset="Effect 03.jpg" alt="Effect 03 그래픽 작업" loading="lazy"></button><figcaption><strong>10 / Effect 03</strong><span>VISUAL STUDY</span></figcaption></figure>
+        </div>
+        <div class="works-footer"><span>A COLLECTION OF PERSONAL CREATIVE WORK</span><span>10 / 10</span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 05. FOOTER -->
+  <footer class="site-footer" id="contact">
+    <div class="shell">
+      <div class="footer-top">
+        <div><p class="eyebrow muted">04 / STAY CONNECTED</p><h2 class="footer-heading">Get in <em>touch.</em></h2></div>
+        <a class="footer-social" href="https://x.com/ABMIM_GAME" target="_blank" rel="noopener noreferrer" aria-label="X 사이트 방문"><span>X / TWITTER</span><span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="footer-bottom"><span>SYLUS &amp; OPHELIA — PERSONAL FAN ARCHIVE</span><span>FAN-MADE · NON-COMMERCIAL PROJECT</span></div>
+    </div>
+  </footer>
+
+  <!-- 이미지 확대: Escape / ← / → 키도 지원 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="작품 이미지 확대" hidden>
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="닫기">×</button>
+    <button class="lightbox-arrow prev" id="lightbox-prev" type="button" aria-label="이전 작품">‹</button>
+    <img class="lightbox-image" id="lightbox-image" alt="확대된 작품 이미지">
+    <button class="lightbox-arrow next" id="lightbox-next" type="button" aria-label="다음 작품">›</button>
+    <div class="lightbox-counter" id="lightbox-counter" aria-live="polite"></div>
+  </div>
+
+  <!-- GSAP / ScrollTrigger: 로드가 늦어져도 메뉴와 갤러리는 바로 사용 가능 -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script>
+    'use strict';
+
+    // 이 HTML 파일만 따로 열어도 이미지를 볼 수 있도록,
+    // 로컬 images 폴더에 파일이 없으면 기존 공개 사이트의 이미지를 불러옵니다.
+    const remoteAssets = 'https://black45425.github.io/SYLUS_OPHELIA/images/';
+    document.querySelectorAll('img[data-asset]').forEach(img => {
+      const fallback = () => {
+        const remote = new URL(img.dataset.asset, remoteAssets).href;
+        if (img.src !== remote) img.src = remote;
+      };
+      img.addEventListener('error', fallback);
+      if (img.complete && img.naturalWidth === 0) fallback();
+    });
+
+    // 탭 버튼: 클릭 및 화살표 키로 전환
+    const tabs = Array.from(document.querySelectorAll('.dossier-tab'));
+    function selectTab(id, shouldFocus = false) {
+      tabs.forEach(tab => {
+        const active = tab.dataset.tab === id;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById('panel-' + tab.dataset.tab).hidden = !active;
+        if (active && shouldFocus) tab.focus();
+      });
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+      tab.addEventListener('keydown', event => {
+        let next;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        selectTab(tabs[next].dataset.tab, true);
+      });
+    });
+
+    // 갤러리 확대/이동/닫기
+    const galleryButtons = Array.from(document.querySelectorAll('[data-gallery]'));
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightbox-image');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const closeButton = document.getElementById('lightbox-close');
+    let currentIndex = 0;
+    let previouslyFocused = null;
+    function showGalleryImage(index) {
+      currentIndex = (index + galleryButtons.length) % galleryButtons.length;
+      const original = galleryButtons[currentIndex].querySelector('img');
+      lightboxImage.onerror = () => {
+        const backup = new URL(original.dataset.asset, remoteAssets).href;
+        if (lightboxImage.src !== backup) lightboxImage.src = backup;
+      };
+      lightboxImage.src = original.currentSrc || original.src;
+      lightboxImage.alt = original.alt;
+      lightboxCounter.textContent = String(currentIndex + 1).padStart(2, '0') + ' / ' + String(galleryButtons.length).padStart(2, '0');
+    }
+    function openLightbox(index) {
+      previouslyFocused = document.activeElement;
+      lightbox.hidden = false;
+      document.body.classList.add('modal-open');
+      showGalleryImage(index);
+      closeButton.focus();
+    }
+    function closeLightbox() {
+      lightbox.hidden = true;
+      document.body.classList.remove('modal-open');
+      lightboxImage.removeAttribute('src');
+      if (previouslyFocused) previouslyFocused.focus();
+    }
+    galleryButtons.forEach((button, index) => button.addEventListener('click', () => openLightbox(index)));
+    closeButton.addEventListener('click', closeLightbox);
+    document.getElementById('lightbox-prev').addEventListener('click', () => showGalleryImage(currentIndex - 1));
+    document.getElementById('lightbox-next').addEventListener('click', () => showGalleryImage(currentIndex + 1));
+    lightbox.addEventListener('click', event => { if (event.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', event => {
+      if (lightbox.hidden) return;
+      if (event.key === 'Escape') closeLightbox();
+      else if (event.key === 'ArrowLeft') showGalleryImage(currentIndex - 1);
+      else if (event.key === 'ArrowRight') showGalleryImage(currentIndex + 1);
+      else if (event.key === 'Tab') {
+        const focusables = Array.from(lightbox.querySelectorAll('button'));
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) {event.preventDefault(); first.focus();}
+      }
+    });
+
+    // 스크롤 페이드인. 지원하지 않는 환경에서는 모두 표시합니다.
+    const reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .08, rootMargin: '0px 0px 30px 0px' });
+      reveals.forEach(el => observer.observe(el));
+    } else reveals.forEach(el => el.classList.add('is-visible'));
+  
+    // ========== ECLIPSE / 첫 화면 설정 ==========
+    (() => {
+      // 첫 항목이 처음 선택됩니다. 세 번째 값은 기존 캐릭터 탭의 data-tab과 같습니다.
+      const chapters = [
+        ['About',       '#about'],
+        ['Profile',     '#character', 'profile'],
+        ['Appearance',  '#character', 'appearance'],
+        ['Personality', '#character', 'personality'],
+        ['Works',       '#works'],
+        ['Contact',     '#contact'],
+        ['Cover',       '#cover']
+      ];
+      const hero = document.querySelector('.hero');
+      const $ = selector => hero.querySelector(selector);
+      const canvas = $('#sky'), ctx = canvas.getContext('2d', {alpha:false});
+      const link = $('.chapter-link'), marks = $('.phase-marks');
+      const cover = document.getElementById('cover');
+      const motion = $('#motion'), phase = $('#phase'), menu = $('#menu-toggle');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const compact = matchMedia('(max-aspect-ratio: 11/10), (max-width:700px)');
+      const landscape = matchMedia('(max-height:520px) and (min-aspect-ratio: 13/10)');
+      let paused = reduce.matches, inView = true;
+      const count = chapters.length, step = Math.PI / count, tau = Math.PI * 2;
+      const {sin,cos,sqrt,pow,abs,max,min,round,floor,PI} = Math;
+      const clamp = x => min(1,max(0,x));
+      const mod = (a,n) => ((a%n)+n)%n;
+      const ease = v => v*v*(3-2*v);
+      const mix = (a,b,k) => a+(b-a)*k;
+      let w,h,r,x0,y0,dpr,sky,plate,stars=[],targets=[];
+      let index=0, position=0, startPos=0, turnAt=-5000, drag=null;
+      let mode=0, priorMode=0, phaseAt=-5000, started=0, time=0, frame=0;
+      let angle=.225, lean=0, aim=0, aimY=0, tilt=0;
+      const scroll={amount:0};
+      const blue='#c8dcff', clear='rgba(113,159,255,0)';
+      const modes=['명암 분할','빛','어둠'];
+      const offscreen=(width,height=width)=>{
+        const c=document.createElement('canvas');
+        c.width=round(width); c.height=round(height); return c;
+      };
+      // 같은 시드로 별과 성운을 만들어 창 크기가 바뀌어도 무늬가 유지됩니다.
+      const randomSequence = seed => () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+      const rnd=randomSequence(2671);
+      const field=Float32Array.from({length:65536},rnd);
+      function noise(x,y) {
+        const a=floor(x), b=floor(y), i=(a&255)+256*(b&255);
+        const u=ease(x-a), v=ease(y-b);
+        return mix(mix(field[i],field[(i+1)&65535],u),mix(field[(i+256)&65535],field[(i+257)&65535],u),v);
+      }
+      function cloud(x,y,n=5) {
+        let a=.53, sum=0;
+        for(let k=0;k<n;k++){
+          sum+=a*noise(x,y);
+          const tx=1.67*x+1.23*y;
+          y=1.67*y-1.23*x; x=tx; a*=.5;
+        }
+        return sum;
+      }
+      function arc(c,x,y,rx,ry,color,weight=1,begin=0,end=tau,rot=0){
+        c.strokeStyle=color; c.lineWidth=weight; c.beginPath();
+        c.ellipse(x,y,rx,ry,rot,begin,end); c.stroke();
+      }
+      function dot(c,x,y,size,color){
+        c.fillStyle=color; c.beginPath(); c.arc(x,y,size,0,tau); c.fill();
+      }
+      function line(c,x,y,X,Y,color,width=.7) {
+        c.strokeStyle=color; c.lineWidth=width; c.beginPath(); c.moveTo(x,y); c.lineTo(X,Y); c.stroke();
+      }
+      function glow(c,x,y,radius,stops,ratio=1) {
+        const g=c.createRadialGradient(0,0,0,0,0,radius);
+        for(const [stop,color] of stops) g.addColorStop(stop,color);
+        c.save(); c.translate(x,y); c.scale(1,ratio); c.fillStyle=g;
+        c.fillRect(-radius,-radius,radius*2,radius*2); c.restore();
+      }
+      const halo=[[0,'#ffffff'],[.09,'#d2ebffd4'],[.28,'#91baff55'],[1,clear]];
+      function spark(c,x,y,size,alpha=1){
+        c.save(); c.translate(x,y); c.globalAlpha*=alpha;
+        glow(c,0,0,size*1.45,halo);
+        c.fillStyle='#fff';
+        c.beginPath(); c.moveTo(0,-size*1.35); c.quadraticCurveTo(.04*size,-.04*size,size,0);
+        c.quadraticCurveTo(.04*size,.04*size,0,1.35*size); c.quadraticCurveTo(-.04*size,.04*size,-size,0);
+        c.quadraticCurveTo(-.04*size,-.04*size,0,-size*1.35); c.fill(); c.restore();
+      }
+      // 달 표면을 구면에 투영한 뒤, 광원 방향과 기울기에 따라 명암을 계산합니다.
+      // 비용이 큰 질감은 각 천체당 한 번만 그립니다.
+      function makePlanet(id){
+        const s=224, c=offscreen(s), p=c.getContext('2d');
+        const img=p.createImageData(s,s), buf=img.data;
+        const light=[-.66,-1.07,.43,1.3,-.94,-.28,.85][id];
+        const gas=id===1||id===4||id===6;
+        const rand=randomSequence(id*235+9);
+        for(let j=0;j<s;j++)for(let i=0;i<s;i++){
+          const x=(2*i+1-s)/(s-1), y=(2*j+1-s)/(s-1), z2=1-x*x-y*y;
+          if(z2<=0) continue;
+          const z=sqrt(z2), k=4*(j*s+i), a=11*id+1+Math.atan2(x,z), b=Math.asin(y);
+          const u=4*a, v=4*b, rough=cloud(u+17,v+24,4);
+          const land=cloud(u+rough*2,v+rough*3,6);
+          const bands=b*43+rough*4+cloud(17*a,15*b,3)*1.3;
+          const marble=gas ? .83+.1*sin(bands)+.08*sin(bands*2.45)+.14*cos(.52*bands)+.06*sin(bands*4):
+                           .43+.7*land+.25*Math.tanh((land-.52)*17)+.08*sin(land*48);
+          const diffuse=max(0,-sin(light)*x-.42*y+cos(light)*z*.89);
+          const ore=clamp(marble+(rand()-.5)*(gas ? .09:.28));
+          const lum=(.08+.91*pow(diffuse,.67))*ore+.43*pow(1-z,3)+.035;
+          buf[k]=lum*249-7; buf[k+1]=lum*252+3; buf[k+2]=lum*248+19;
+          buf[k+3]=255*clamp(z2*s*.4);
+        }
+        p.putImageData(img,0,0);
+        if(!gas) {
+          p.globalCompositeOperation='source-atop';
+          for(let i=0;i<550;i++){
+            const a=rand()*tau, dist=sqrt(rand()), x=s/2*(1+dist*cos(a)),y=s/2*(1+dist*sin(a));
+            const size=.4+pow(rand(),7)*6;
+            arc(p,x,y,size,size*sqrt(1-dist*dist),'#f9ffff42',.7,.05,PI-.05,a-PI/2);
+            arc(p,x,y,size,size*sqrt(1-dist*dist),'#03081960',1,PI,tau,a-PI/2);
+            dot(p,x,y,size*.76,'#0a153321');
+          }
+        }
+        return c;
+      }
+      const planets=[];
+      function planet(c,i,x,y,size,ring=false){
+        if(!planets[i]) planets[i]=makePlanet(i);
+        c.save(); c.translate(x,y); c.rotate([.1,.28,-.43,.6,-.36,.35,-.19][i]);
+        const rings=(front)=>{
+          const cols=['#aabce780','#f8f7ffa3','#94a2cc85','#e8edff9c','#fbfdffba','#8c98b69c','#ffffff4d'];
+          for(let j=0;j<cols.length;j++){
+            const rr=(1.29+j*.105)*size;
+            arc(c,0,0,rr,.22*rr,cols[j],max(.45,size*(j===3 ? .079:.032)),front?0:PI,front?PI:tau);
+          }
+        };
+        if(ring) rings(false);
+        c.drawImage(planets[i],-size,-size,size*2,size*2);
+        arc(c,0,0,size,size,'#ebf3ff8c',.65);
+        if(ring) rings(true);
+        c.restore();
+      }
+      function makeSky(){
+        const rand=randomSequence(412);
+        const nx=min(760,round(w*.64)), ny=min(540,round(h*.64));
+        const small=offscreen(nx,ny), layer=small.getContext('2d');
+        const img=layer.createImageData(nx,ny), data=img.data;
+        for(let j=0;j<ny;j++)for(let i=0;i<nx;i++) {
+          const u=i/nx, v=j/ny;
+          const x=(u-.5)*w/r, y=(v*h-y0)/r, a=x*2.3+14,b=y*2.1+3;
+          const g=cloud(a,b,4), f=cloud(a+2.8*g,b-2.2*g,6);
+          const dist=sqrt(x*x+y*y);
+          const edge=clamp((dist-.58)*1.7);
+          const mist=(.25+.75*edge)*pow(clamp(1.8*f-.47),2)*clamp(1.3-v*1.3);
+          const k=(j*nx+i)*4;
+          const grain=rand()*3.5;
+          data[k]=5+74*mist+grain;
+          data[k+1]=9+85*mist+grain;
+          data[k+2]=20+135*mist+grain+edge*7;
+          data[k+3]=255;
+        }
+        layer.putImageData(img,0,0);
+        sky=offscreen(canvas.width,canvas.height); const c=sky.getContext('2d');
+        c.scale(dpr,dpr); c.drawImage(small,0,0,w,h);
+        glow(c,x0,y0,r*1.1,[[0,'#3059af65'],[.48,'#1a3b811f'],[.86,'#121e4800'],[.91,'#39539123'],[.955,'#28488033'],[1,clear]]);
+        stars=[];
+        for(let i=0;i<w*h/500;i++){
+          const x=rand()*w, y=rand()*y0, z=rand();
+          if(z>.976) {stars.push([x,y,.003*r+rand()*r*.007,rand()*7]); continue;}
+          dot(c,x,y,rand()**5*1.03+.21,'rgba(219,233,255,'+(.14+rand()*.79)+')');
+        }
+        for(let i=0;i<6;i++){
+          const outer=i>2;
+          arc(c,x0,y0+r*.015,r*(outer?1.12+.1*(i-3):.4+.117*i),r*(outer ? .106+.052*(i-3):.043+.024*i),'#c2d7fa49',.72,PI,tau);
+        }
+        for(let j=0;j<2;j++){
+          c.save(); c.translate(x0,y0); c.rotate((j?1:-1)*.165);
+          arc(c,0,0,r*1.7,.073*r,'#adcdff30',.65);
+          c.restore();
+        }
+        c.save(); c.translate(x0,y0);
+        for(let j=0;j<4;j++){
+          const rad=r*(.265+.062*j);
+          if(j===3) c.setLineDash([1,3]);
+          arc(c,0,0,rad,rad,j===3?'#c0dcff79':'#c0dcff58',.78,PI,tau);
+        }
+        c.restore();
+      }
+      function makePlate(){
+        // 1도 단위 눈금과 로마 숫자
+        const side=2.12*r;
+        plate=offscreen(side*dpr); const g=plate.getContext('2d');
+        g.translate(plate.width/2,plate.width/2); g.scale(dpr,dpr);
+        for(const [rr,alpha] of [[1,.78],[.987,.28],[.936,.54],[.922,.25],[.57,.19]]){
+          arc(g,0,0,r*rr,r*rr,'rgba(218,232,255,'+alpha+')',.8);
+        }
+        g.setLineDash([1,4]); arc(g,0,0,r*1.029,r*1.029,'#d9ebff99',1); g.setLineDash([]);
+        const rom=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+        g.font='500 '+max(12,r*.046)+'px "Cormorant Garamond", Georgia, serif';
+        g.textAlign='center'; g.textBaseline='middle';
+        for(let i=0;i<360;i++){
+          g.save(); g.rotate(i*PI/180);
+          const a=i%30===0,b=i%15===0,k=i%5===0;
+          if(a) {
+            g.fillStyle='#eef4ff'; g.fillText(rom[i/30],0,-r*.965);
+            line(g,0,-1.022*r,0,-1*r,'#f6faff',1.25);
+            dot(g,0,-r*1.024,1.65,'#fff');
+          } else if(abs(mod(i+15,30)-15) > 2) {
+            line(g,0,-r*(b?1.018:k?1.009:1),0,-r*(b ? .917:k ? .965:.986),k?'#e4efffcb':'#bad5ffa1', k?1:.72);
+            if(b) dot(g,0,-1.018*r,1.7,blue);
+          }
+          g.restore();
+        }
+      }
+      function drawChapters(c) {
+        targets=[];
+        c.textAlign='center'; c.textBaseline='middle';
+        const center=round(position);
+        for(let j=center-4;j<=center+4;j++){
+          const a=(j-position)*step, id=mod(j,count);
+          if(abs(a)>PI/2+.17) continue;
+          const strength=max(0,1-abs(a)/step);
+          const x=sin(a)*r*.762, y=-cos(a)*r*.762;
+          const size=r*([.083,.067,.087,.064,.065,.077,.072][id]+.017*strength);
+          const bx=sin(a)*r*.571, by=-cos(a)*r*.571 +cos(a)*.024*r;
+          targets.push({x:x0+x,y:y0+y,r:max(24,size*1.63),j,bx:x0+bx,by:y0+by,a,id});
+          c.save();
+          c.globalAlpha=clamp((PI/2+.12-abs(a))/.23);
+          c.save(); c.translate(x,y); c.rotate(a);
+          line(c,0,-r*.164,0,-size-.023*r,'#cbdfff80');
+          line(c,0,size+.019*r,0,.14*r,'#cddeff7a');
+          dot(c,0,-r*.16,1.5,'#fff');
+          c.restore();
+          glow(c,x,y,size*2.1,[[0,'#cfe2ff9c'],[.4,'#7ca8f843'],[1,clear]]);
+          c.save(); c.translate(x,y); c.rotate(a*.8);
+          arc(c,0,0,size*1.28,size*1.28,'#bfd8ff48',.7,-1.7,2.3);
+          arc(c,0,0,size*1.31,size*1.31,'#eff3ff80',.72,1.5,4.4);
+          if(strength>0){
+            c.save(); c.globalAlpha*=strength;
+            arc(c,0,0,size*1.36,size*1.36,'#f0f4ffb5',.83);
+            c.rotate(time*.17);
+            for(let k=0;k<4;k++){
+              c.rotate(PI/2);
+              spark(c,0,size*1.36,size*.12);
+            }
+            c.restore();
+          }
+          c.restore();
+          planet(c,id,x,y,size,id===1||id===4);
+          spark(c,x+size*.71,y-size*.71,size*(.098+.076*strength),.8);
+          c.restore();
+        }
+      }
+      function drawLabels(c,tr) {
+        c.textAlign='center'; c.textBaseline='middle';
+        const fontSize=max(12,min(26,r*.036));
+        c.font='500 '+fontSize+'px "Cormorant Garamond",Georgia,serif';
+        const boundary=angle+lean+.05*sin(time*.29);
+        for(const {a,id,bx,by} of targets) {
+          if(abs(a)>1.5 || ((r<360 && abs(a)>.7) || (r<245 && abs(a)>.24))) continue;
+          const side=(bx-x0)*cos(boundary)+(by-y0)*sin(boundary);
+          const m=tr>=Math.hypot(bx-x0,by-y0)/r?mode:priorMode;
+          const lit=m===1||(m===0&&side>-.035*r);
+          if(m===0 && abs(side)<r*.25) {
+            const g=c.createLinearGradient(x0-.07*r*cos(boundary),y0-.07*r*sin(boundary),x0+.07*r*cos(boundary),y0+.07*r*sin(boundary));
+            g.addColorStop(.23,'#f7fcff'); g.addColorStop(.26,'#09172f'); c.fillStyle=g;
+          } else c.fillStyle=lit?'#0c1627':'#f1f6ff';
+          c.shadowColor=lit?'#f5fbff':'#000416'; c.shadowBlur=4;
+          c.fillText(chapters[id][0],bx,by);
+          c.shadowBlur=0;
+        }
+      }
+      function drawSun(c){
+        const sun=r*.183, t=time;
+        glow(c,0,0,r*.427,[[0,'#fff'],[.416,'#eff9ffef'],[.48,'#b1d6ff7d'],[.67,'#6598ff23'],[1,clear]]);
+        for(let i=0;i<3;i++){
+          c.save(); c.rotate(t*(.068+i*.053)+i*2.6+scroll.amount);
+          const d=r*(.265+.062*i);
+          for(let k=0;k<2;k++){
+            c.rotate(PI); arc(c,0,0,d,d,'#f0f4ff77',.8,0,.56);
+            if(k===0&&i!==1) planet(c,i===0?3:2,d,0,r*(.016+i*.012));
+            else if(i===1){
+              glow(c,d,0,.077*r,halo); spark(c,d,0,r*.016); dot(c,d,0,.011*r,'white');
+            }else {glow(c,d,0,r*.022,halo); dot(c,d,0,r*.0055,'white');}
+          }
+          c.restore();
+        }
+        for(let k=0;k<3;k++) arc(c,0,0,sun*(1.015+k*.046),sun*(1.015+k*.046),'#f1f6ff35',.9);
+        const dark=c.createRadialGradient(0,0,0,0,0,sun);
+        dark.addColorStop(0,'#050815'); dark.addColorStop(.85,'#070b17'); dark.addColorStop(.98,'#1b2e51'); dark.addColorStop(1,'#bcdaff');
+        dot(c,0,0,sun,dark);
+        c.shadowColor='#d4e6ff'; c.shadowBlur=8;
+        arc(c,0,0,sun,sun,'#fff',r*.0053,PI,tau);
+        c.shadowBlur=0;
+        const a=-1.03+.52*sin(t*.27)+lean;
+        const x=cos(a)*sun,y=sin(a)*sun;
+        glow(c,x,y,sun*.7,halo); spark(c,x,y,r*.028);
+        glow(c,x,y,r*.18,halo,.045);
+        for(let i=0;i<3;i++) arc(c,0,0,r*(.235+i*.08),r*(.021+i*.009),'#e5eeffd1',.85);
+        spark(c,0,-r*1.01,r*.021);
+      }
+      // 0 = 좌우로 빛이 갈리는 모드, 1 = 밝은 반구, 2 = 어두운 반구
+      function illumination(c,type,progress,inward){
+        if(type===2) return;
+        const boundary=angle+lean+.05*sin(time*.29);
+        const radius=r*1.004;
+        c.save(); c.beginPath(); c.arc(0,0,radius,PI,tau); c.clip();
+        if(progress<1){
+          c.beginPath();
+          c.arc(0,0,radius*progress,0,tau);
+          if(inward) c.rect(-radius,-radius,2*radius,2*radius);
+          c.clip('evenodd');
+        }
+        c.globalCompositeOperation='difference';
+        if(type===0) {
+          c.rotate(boundary);
+          const grad=c.createLinearGradient(-r*.055,0,r*.055,0);
+          grad.addColorStop(0,'#000000'); grad.addColorStop(.4,'#22212a');
+          grad.addColorStop(.61,'#dbe3ff'); grad.addColorStop(1,'#e7f0ff');
+          c.fillStyle=grad;
+        } else c.fillStyle='#e7f0ff';
+        c.fillRect(-radius,-radius,radius*2,radius*2);
+        c.globalCompositeOperation='source-over';
+        c.fillStyle='#9fc3fb22';
+        c.fillRect(type===0?0:-radius,-radius,2*radius,2*radius);
+        if(type===0) {
+          const g=c.createLinearGradient(-r*.16,0,r*.2,0);
+          [[0,'#1931b500'],[.21,'#273fd946'],[.38,'#5492ffa3'],[.46,'#7ae5ffef'],[.485,'#e2fffff9'],[.56,'#90e6ffd2'],[.76,'#539dff46'],[1,clear]].forEach(([p,col])=>g.addColorStop(p,col));
+          c.fillStyle=g; c.fillRect(-r*.16,-r*1.2,r*.36,r*2);
+        }
+        c.restore();
+      }
+      function draw(now){
+        const c=ctx;
+        c.setTransform(1,0,0,1,0,0); c.drawImage(sky,0,0);
+        c.setTransform(dpr,0,0,dpr,0,0);
+        for(const [x,y,s,p] of stars) spark(c,x,y,s,.55+.45*sin(time*1.33+p));
+        c.save(); c.beginPath(); c.rect(0,0,w,y0); c.clip();
+        c.translate(x0,y0);
+        c.save(); c.rotate(-position*step+scroll.amount*1.67);
+        c.drawImage(plate,-r*1.06,-r*1.06,r*2.12,r*2.12);
+        c.restore();
+        drawChapters(c);
+        drawSun(c);
+        const tr=ease(clamp((now-phaseAt)/1250));
+        if(tr<1) illumination(c,priorMode,tr,true);
+        illumination(c,mode,tr,false);
+        if(tr<1 && tr>0){
+          const rr=r*tr;
+          c.shadowColor='#79cfff'; c.shadowBlur=18;
+          arc(c,0,0,rr,rr,'#85d9ff77',r*.032,PI,tau);
+          arc(c,0,0,rr,rr,'#e2fbffec',r*.004,PI,tau);
+          c.shadowBlur=0;
+        }
+        glow(c,0,0,r*.75,[[0,'#d9efff80'],[.32,'#8cbeff47'],[1,clear]],.035);
+        c.restore();
+        drawLabels(c,tr);
+        // 저해상도 반사층에서 수평선과 잔물결을 그립니다.
+        const bottom=h-y0;
+        c.fillStyle='#060b17'; c.fillRect(0,y0,w,bottom+1);
+        c.save(); c.translate(0,y0); c.scale(1,-1);
+        const rw=reflection.width, rh=reflection.height;
+        const ref=reflection.getContext('2d');
+        ref.drawImage(canvas,0,(y0-r*.43)*dpr,w*dpr,r*.43*dpr,0,0,rw,rh);
+        c.globalAlpha=.27; c.drawImage(reflection,0,-bottom,w,bottom);
+        c.globalAlpha=.13;
+        for(let i=0;i<16;i++){
+          const k=(i+.5)/16;
+          const slice=abs(sin(i*372.34+time*.32))*.045;
+          c.drawImage(reflection,0,(1-k*.57)*rh-1,rw,1,(-.03+slice)*w,-k*k*bottom,w*1.06,1.8*k+.55);
+        }
+        c.restore();
+        const fade=c.createLinearGradient(0,y0,0,h);
+        fade.addColorStop(0,'#05091805'); fade.addColorStop(.27,'#060b1880'); fade.addColorStop(1,'#040710fe');
+        c.fillStyle=fade; c.fillRect(0,y0,w,bottom+1);
+        const horizon=c.createLinearGradient(0,0,w,0);
+        [[0,'#f4ffff47'],[.16,'#cdf0ffbd'],[.5,'#fff'],[.84,'#cdf0ffbd'],[1,'#f4ffff47']].forEach(([p,col])=>horizon.addColorStop(p,col));
+        line(c,0,y0,w,y0,horizon,1);
+        for(const k of [-1,-.182,.182,1]) spark(c,x0+r*k,y0,r*(abs(k)<.2 ? .025:.015));
+        glow(c,x0,y0,r*.31,halo,.012);
+      }
+      const reflection=offscreen(124,24);
+      let skySize;
+      function resize(){
+        w=hero.clientWidth; h=hero.clientHeight;
+        if(!w || !h) return;
+        dpr=min(2.25,devicePixelRatio||1,2050/w);
+        canvas.width=round(w*dpr); canvas.height=round(h*dpr);
+        x0=w/2; y0=round(h*parseFloat(getComputedStyle(hero).getPropertyValue('--horizon'))/100);
+        const narrow=compact.matches&&!landscape.matches;
+        r=round(narrow?min(w*.74,h*(w<=600 ? .362:.456)):min(w*.423,h*(landscape.matches ? .596:.636)));
+        // 창 크기가 변해도 제목과 바깥 눈금 사이의 여백을 지킵니다.
+        if(!narrow) {
+          const bounds=hero.getBoundingClientRect();
+          const clearance=el=>{
+            const b=el.getBoundingClientRect();
+            return Math.hypot(Math.max(0,x0-b.right+bounds.left),y0-(b.bottom-bounds.top));
+          };
+          r=min(r,floor((min(clearance($('.hero-title em')),clearance($('.hero-kicker')))-max(15,w*.014))/1.025));
+        }
+        const key=[w,h,r,dpr,y0].join('/');
+        if(key!==skySize){ makeSky(); skySize=key; }
+        makePlate(); draw(performance.now());
+      }
+      function updateSelector(){
+        const i=mod(index,count), [name,hash]=chapters[i];
+        link.querySelector('span').textContent=name;
+        link.href=hash;
+        if(hash==='#cover') link.setAttribute('aria-haspopup','dialog');
+        else link.removeAttribute('aria-haspopup');
+        Array.from(marks.children).forEach((el,k)=>el.classList.toggle('current',i===k));
+      }
+      function turn(next){
+        startPos=position; index=next; turnAt=performance.now();
+        updateSelector();
+        if(paused){position=index; draw(turnAt); turnAt=-5000;}
+        else schedule();
+      }
+      function showCover(){
+        closeMenu();
+        if(cover.open) return;
+        document.body.classList.add('modal-open');
+        cover.showModal();
+      }
+      function closeMenu(){
+        $('.nav').classList.remove('visible');
+        menu.setAttribute('aria-expanded','false');
+        menu.setAttribute('aria-label','메뉴 열기');
+      }
+      function nameButton(button,name) {
+        button.setAttribute('aria-label',name); button.title=name;
+      }
+      function setPause(value) {
+        paused=value; motion.classList.toggle('still',paused);
+        nameButton(motion,paused?'움직임 재생':'움직임 멈추기');
+        if(paused){
+          position=index; phaseAt=turnAt=-5000;
+          if(sky) draw(performance.now());
+        }
+        started=0; schedule();
+      }
+      function setPhaseLabel(){
+        nameButton(phase,'천체판 조명 · '+modes[mode]+' (다음은 '+modes[(mode+1)%3]+')');
+        phase.querySelector('.phase-disc').setAttribute('d',[
+          'M14 6a8 8 0 0 0 0 16Z','M14 6a8 8 0 1 1 0 16 8 8 0 1 1 0-16Z','M14 6a8 8 0 0 0 0 16A9.3 9.3 0 0 1 14 6Z'
+        ][mode]);
+      }
+      function schedule(){
+        if(!frame && inView && !cover.open && !document.hidden && !paused) frame=requestAnimationFrame(tick);
+      }
+      function tick(now){
+        frame=0;
+        if(!inView || cover.open || document.hidden || paused) {started=0; return;}
+        if(started&&now-started<1000/32) {schedule(); return;}
+        const dt=started?min(.085,(now-started)*.001):0;
+        started=now; time+=dt;
+        if(!drag) position=mix(startPos,index,1-pow(1-clamp((now-turnAt)/960),4));
+        lean=mix(lean,aim,1-Math.exp(-5*dt));
+        tilt=mix(tilt,aimY,1-Math.exp(-5*dt));
+        angle=.225*cos(position*step*2)-.21*sin(position*step*2)+.56*scroll.amount+.09*tilt;
+        draw(now); schedule();
+      }
+      chapters.forEach(()=>marks.append(document.createElement('i')));
+      updateSelector(); setPhaseLabel();
+      $('#chapter-prev').onclick=()=>turn(index-1);
+      $('#chapter-next').onclick=()=>turn(index+1);
+      $('.chooser').addEventListener('keydown',e=>{
+        if(e.key==='ArrowRight'||e.key==='ArrowLeft') {e.preventDefault();turn(index+(e.key==='ArrowRight'?1:-1));}
+      });
+      link.onclick=e=>{
+        const [,hash,tab]=chapters[mod(index,count)];
+        if(hash==='#cover'){ e.preventDefault(); showCover(); return; }
+        if(tab) selectTab(tab);
+      };
+      $('.open-cover').onclick=showCover;
+      cover.querySelector('.cover-close').onclick=()=>cover.close();
+      cover.addEventListener('close',()=>{document.body.classList.remove('modal-open'); schedule();});
+      if(location.protocol==='file:'){
+        const bg=new Image();
+        bg.onerror=()=>cover.style.setProperty('--cover-image','url("'+remoteAssets+'main_banner.png")');
+        bg.src='images/main_banner.png';
+      }
+      menu.onclick=()=>{
+        if(menu.getAttribute('aria-expanded')==='true') closeMenu();
+        else {
+          $('.nav').classList.add('visible');
+          menu.setAttribute('aria-expanded','true');
+          menu.setAttribute('aria-label','메뉴 닫기');
+        }
+      };
+      document.addEventListener('click',e=>{if(!menu.contains(e.target)) closeMenu();});
+      document.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu(); menu.focus();}
+      });
+      hero.addEventListener('focusout',e=>{if(!hero.contains(e.relatedTarget)) closeMenu();});
+      phase.onclick=()=>{
+        priorMode=mode; mode=(mode+1)%3;
+        phaseAt=paused?-5000:performance.now();
+        setPhaseLabel();
+        if(paused) draw(performance.now()); else schedule();
+      };
+      motion.onclick=()=>setPause(!paused);
+      if (reduce.addEventListener) reduce.addEventListener('change',()=>setPause(reduce.matches));
+      else reduce.addListener(()=>setPause(reduce.matches));
+      const hit=(x,y)=>targets.find(p=>Math.hypot(x-p.x,y-p.y)<p.r ||
+        (Math.abs(p.bx-x)<r*.096 && Math.abs(p.by-y)<max(15,r*.032)));
+      canvas.addEventListener('pointerdown',e=>{
+        if(!e.isPrimary || e.button!==0) return;
+        canvas.setPointerCapture(e.pointerId);
+        drag={x:e.offsetX,y:e.offsetY,origin:position,pointer:e.pointerId};
+      });
+      canvas.addEventListener('pointermove',e=>{
+        if(!e.isPrimary) return;
+        const x=e.offsetX,y=e.offsetY;
+        if(drag) {
+          const dx=x-drag.x;
+          if(abs(dx)>6) drag.moved=true;
+          if(drag.moved&&!paused) position=drag.origin-dx/max(78,r*.32);
+        }else{
+          canvas.style.cursor=hit(x,y)?'pointer':'grab';
+          if(e.pointerType==='mouse'){
+            aim=(x/w-.5)*.94; aimY=(y/h-.5)*2;
+          }
+        }
+      });
+      canvas.addEventListener('pointerleave',()=>{aim=aimY=0;});
+      canvas.addEventListener('pointerup',e=>{
+        if(!drag||e.pointerId!==drag.pointer)return;
+        const {x,y,origin,moved}=drag;
+        drag=null;
+        const dx=e.offsetX-x;
+        if(moved && abs(dx)>20){
+          const delta=-dx/max(78,r*.32);
+          turn(round(origin)+(round(delta)||Math.sign(delta)));
+        }else{
+          const target=hit(x,y);
+          if(target&&target.j===index) { turn(index); link.click(); }
+          else turn(target?target.j:index);
+        }
+      });
+      canvas.addEventListener('lostpointercapture',()=>{if(drag){drag=null;turn(index);}});
+      document.addEventListener('visibilitychange',schedule);
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(entries=>{
+          inView=entries[0].isIntersecting; if(inView)schedule();
+        }).observe(hero);
+      }
+      let resizeFrame=0;
+      function queueResize(){
+        cancelAnimationFrame(resizeFrame); resizeFrame=requestAnimationFrame(resize);
+      }
+      if(!paused) { phaseAt=Infinity; priorMode=2; }
+      resize();
+      if(!paused) phaseAt=performance.now();
+      if('ResizeObserver' in window){
+        new ResizeObserver(()=>{if(hero.clientWidth!==w||hero.clientHeight!==h)queueResize();}).observe(hero);
+      } else window.addEventListener('resize',queueResize);
+      if(document.fonts) document.fonts.ready.then(()=>{ if(sky) queueResize(); });
+      setPause(paused);
+
+      // 기존 GSAP ScrollTrigger를 그대로 활용. CDN에 연결되지 않아도 조작할 수 있습니다.
+      addEventListener('DOMContentLoaded',()=>{
+        if(window.gsap && window.ScrollTrigger){
+          gsap.registerPlugin(ScrollTrigger);
+          gsap.to(scroll,{amount:1,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:1}});
+        } else {
+          const onScroll=()=>{scroll.amount=clamp(-hero.getBoundingClientRect().top/h);};
+          addEventListener('scroll',onScroll,{passive:true}); onScroll();
+        }
+      });
+    })();
+
+  </script>
+</body>
+</html>
