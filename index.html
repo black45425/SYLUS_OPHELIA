@@ -130,6 +130,63 @@
     .artwork button:hover img {transform:scale(1.04);filter:brightness(1.08);}
     .artwork figcaption {display:flex;justify-content:space-between;gap:20px;margin-top:13px;color:#a4a6a8;font-size:10px;letter-spacing:.12em;text-transform:uppercase;}
     .artwork figcaption strong {color:#ecebea;font-weight:500;}
+    
+/* ==================================
+   LIVING GALLERY — HOVER PREVIEW
+================================== */
+
+.artwork button {
+  position: relative;
+}
+
+/* 이미지 위에 나타나는 안내 문구 */
+.artwork button::after {
+  content: "VIEW WORK ↗";
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 10px 14px;
+
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .16em;
+
+  background: rgba(18,19,23,.84);
+  color: #f1f0ec;
+
+  opacity: 0;
+  transform: translateY(10px);
+
+  transition:
+    opacity .35s ease,
+    transform .35s ease;
+
+  pointer-events: none;
+}
+
+.artwork button:hover::after,
+.artwork button:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.artwork button:focus-visible img {
+  transform: scale(1.04);
+  filter: brightness(1.08);
+}
+
+/* 움직임을 줄이도록 설정한 사용자 배려 */
+@media (prefers-reduced-motion: reduce) {
+  .artwork button::after {
+    transition: none;
+    transform: none;
+  }
+
+  .artwork button:focus-visible img {
+    transform: none;
+  }
+}
+
     .works-footer {display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:40px;margin-top:65px;border-top:1px solid #56585c;color:#a6a7a9;font-size:10px;letter-spacing:.1em;}
 
     /* ========== CONTACT / FOOTER ========== */
@@ -578,6 +635,34 @@
       }, { threshold: .08, rootMargin: '0px 0px 30px 0px' });
       reveals.forEach(el => observer.observe(el));
     } else reveals.forEach(el => el.classList.add('is-visible'));
+  
+// ==================================
+// ECLIPSE ARCHIVE — SCROLL ANIMATION
+// ==================================
+
+if (
+  window.gsap &&
+  window.ScrollTrigger &&
+  !window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches
+) {
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.to(".eclipse-rotor", {
+    rotation: 120,
+    scale: 1.12,
+    ease: "none",
+
+    scrollTrigger: {
+      trigger: ".hero",
+      start: "top top",
+      end: "bottom top",
+      scrub: 1
+    }
+  });
+}
+
   </script>
 </body>
 </html>
