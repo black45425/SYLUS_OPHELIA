@@ -142,10 +142,15 @@ $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
   target.focus({preventScroll:true});
   go(target);
 }));
-$('.open-about').onclick=()=>show($('#intro'));
+$$('[data-intro]').forEach(button => {
+  button.addEventListener('click', () => {
+    show($('#intro'));
+    $('.intro-layout').scrollTop = 0;
+  });
+});
 $$('[data-sheet]').forEach(btn=>btn.onclick=()=>{
   const n=+btn.dataset.sheet;
-  $$('.reading img').forEach((el,i)=>el.hidden=i!==n);
+  $$('.reading [data-record]').forEach((el,i)=>el.hidden=i!==n);
   $$('.tabs button').forEach((el,i)=>el.setAttribute('aria-pressed',String(n===i)));
   show($('#sheet'));
   $('.reading').scrollTop=0;
