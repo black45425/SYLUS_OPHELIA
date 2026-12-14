@@ -395,14 +395,94 @@ function radial(x,y,r,rgb,k,stops=[1,.48,.12,.035,0]){
  stops.forEach((s,i)=>g.addColorStop([0,.095,.33,.67,1][i],'rgba('+rgb+','+clamp(k*s)+')'));
  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
 }
-function beacon(t){
+// Only the initial lighthouse shot gets a meteor. Share the existing animation
+// clock so water, glow and type cannot get ahead of one another on a slow frame.
+const skyRoot=document.documentElement, titleBox=$('.headline');
+let meteorActive=skyRoot.hasAttribute('data-meteor');
+const fallAt=.88, splashAt=1.64, typeAt=splashAt+.20, beamAt=2.27, endAt=3.16;
+let beamDelay=0,submersion=0;
+function splashX(w,h){
+ return w*(w/h<=.75 || (w<=700 && h>=w) ? .435 : w/h<=1.1 ? .52 : .60);
+}
+function revealTitle(){
+ if(!meteorActive)return;
+ meteorActive=false;
+ skyRoot.removeAttribute('data-meteor');
+ titleBox.style.removeProperty('--headline-in');
+ titleBox.style.removeProperty('--line-in');
+}
+titleBox.addEventListener('focusin',revealTitle,{once:true});
+function meteor(t){
+ const c=context, u=Math.min(W,H), pixel=Math.max(.72,Math.min(1.65,u/760));
+ const x0=W*.38, y0=Math.max(H*.17,Math.min(62,H*.23));
+ const x1=splashX(W,H);
+ const y1=waterline+H*.006;
+ const flight=clamp((t-fallAt)/(splashAt-fallAt));
+ const f=flight*(.28+.72*flight);
+ const x=x0+(x1-x0)*f, y=y0+(y1-y0)*f;
+ const drift=interval(0,.74,t);
+ titleBox.style.setProperty('--headline-in',interval(typeAt,typeAt+1,t).toFixed(3));
+ titleBox.style.setProperty('--line-in',interval(2.21,endAt,t).toFixed(3));
+ if(t>=splashAt+.86)return;
+ c.save();
+ c.globalCompositeOperation='lighter';
+ // A handful of embers draws inward before the fall.
+ if(t<.74){
+   c.globalAlpha=interval(0,.13,t)*(1-interval(.43,.74,t));
+   for(let i=0;i<17;i++){
+     const angle=unit(i+16)*tau+drift*.73;
+     const d=(.012+.048*unit(i+38))*(1-drift)*u;
+     radial(x0+d*Math.cos(angle),y0+d*Math.sin(angle),pixel*(1.9+unit(i)*2.4),'248,75,68',.75);
+   }
+ }
+ if(t<splashAt+.13){
+   const pulse=1+.18*Math.sin(t*11-1.15);
+   c.globalAlpha=interval(.04,.52,t)*(1-interval(splashAt,splashAt+.13,t));
+   if(f>0){
+     const length=Math.min(f,.072+.26*flight);
+     const dx=(x1-x0)*length,dy=(y1-y0)*length;
+     const g=c.createLinearGradient(x-dx,y-dy,x,y);
+     g.addColorStop(0,'#820a2200');g.addColorStop(.6,'#e220394e');
+     g.addColorStop(.93,'#ff564fd6');g.addColorStop(1,'#ffe5c3');
+     c.strokeStyle=g;
+     c.beginPath(); c.moveTo(x-dx,y-dy); c.lineTo(x,y);
+     c.lineWidth=pixel*1.55;c.stroke();
+     c.save();c.globalAlpha*=.19;c.lineWidth=pixel*5.6;c.stroke();c.restore();
+   }
+   radial(x,y,pixel*53*pulse,'215,12,42',.43);
+   radial(x,y,pixel*19*pulse,'255,35,53',1);
+   radial(x,y,pixel*6.4,'255,170,138',1);
+   c.fillStyle='#fff1d6';c.beginPath();c.arc(x,y,1.38*pixel,0,tau);c.fill();
+   if(t<fallAt){
+     c.globalAlpha*=interval(.24,.59,t)*(1-interval(.67,fallAt,t));
+     for(const [w,h] of [[1,24],[19,1]])c.fillRect(x-w*pixel/2,y-h*pixel/2,w*pixel,h*pixel);
+   }
+ }
+ // At the actual waterline the red point dissolves into horizontal glints.
+ if(t>=splashAt){
+   const a=(t-splashAt)/.86;
+   c.globalAlpha=1-interval(.04,1,a);
+   c.save();c.translate(x1,y1);c.scale(1,.34);
+   radial(0,0,(.064+.094*a)*u,'245,36,46',.82);
+   c.restore();
+   for(let i=0;i<68;i++){
+     const d=unit(i+100),s=(unit(i+240)-.5)*(.035+.07*d+.078*a);
+     const len=pixel*(1+unit(i+400)*10);
+     const lum=(1-d)*(.52+.37*Math.cos(i*11+a*12));
+     c.fillStyle='rgba(255,79,68,'+lum+')';
+     c.fillRect(x1+u*s-len/2,y1+H*d*(.057+.061*a),len,pixel*.92);
+   }
+ }
+ c.restore();
+}
+function beacon(t,strength=1){
  const ctx=context, [x,y]=lamp;
  const phase=t*tau/10-.46, dx=-Math.cos(phase), dz=Math.sin(phase);
  const hit=Math.pow(Math.max(0,dz),44);
  const distance=Math.min(W*.65,H*1.26);
  const B=Math.max(.02,Math.abs(dx)),reach=distance*Math.pow(B,.8)*(1+.45*dz);
  const tilt=(y-waterline)*.48*dz-distance*.014;
- const intensity=(.75+.17*dz)*Math.min(1,B*4);
+ const intensity=(.75+.17*dz)*Math.min(1,B*4)*strength;
  ctx.save();
  ctx.globalCompositeOperation='lighter';
  ctx.translate(x,y);
@@ -416,7 +496,7 @@ function beacon(t){
     ctx.globalAlpha=intensity*.053*(1-j/24);
     ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(reach,tilt-width);ctx.lineTo(reach,tilt+width);ctx.lineTo(0,1);ctx.closePath();ctx.fill();
  }
- ctx.globalAlpha=1;
+ ctx.globalAlpha=strength;
  const r=Math.min(W*1.28,H);
  radial(0,0,r*(.105+.19*hit),'255,189,108',.38+.5*hit);
  radial(0,0,r*(.029+.087*hit),'255,224,175',.9);
@@ -424,6 +504,7 @@ function beacon(t){
  ctx.restore();
  // The lantern reflection breaks into short, changing highlights.
  ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.globalAlpha=strength;
  const reachWater=(H-waterline)*(.31+.18*hit);
  for(let j=0;j<124;j++){
    const a=j/124,dist=.018*H+reachWater*a;
@@ -435,7 +516,9 @@ function beacon(t){
  ctx.restore();
 }
 function showScene(n){
+  if(scene || n!==2)revealTitle();
   if(n===scene && n!==3)return;
+  beamDelay=meteorActive ? beamAt : 0;
   scene=n;entered=elapsed;surface.dataset.scene=String(scene);
   const label=['','Blue Tide','Lighthouse','Dolphin'][n];
   const caption=$('.scenes span');
@@ -464,7 +547,20 @@ function paint(){
  context.clearRect(0,0,W,H);
  if(!scene)return;
  const t=elapsed-entered;
- if(scene===2 || surface.dataset.approaching==="true")beacon(t);
+ if(meteorActive){
+   if(paused || scrollY>5 || reduced.matches || !onscreen ||
+      !skyRoot.hasAttribute('data-meteor') || t>=endAt)revealTitle();
+   else meteor(t);
+ }
+ if(scene===2 || surface.dataset.approaching==="true"){
+   const level=meteorActive ? interval(beamAt,endAt,t) : 1;
+   if(level>0)beacon(Math.max(0,t-beamDelay),level);
+ }
+ if(scene===2 && !reduced.matches && t>splashAt && submersion<.045){
+   const strength=interval(splashAt,splashAt+.4,t)*(1-interval(0,.045,submersion));
+   spark(context,splashX(W,H),waterline+.006*H,0,0,strength*.64,
+         Math.max(.76,Math.min(1.35,Math.min(W,H)/860)));
+ }
  if(scene===3 && surface.dataset.approaching!=="true")leap(reduced.matches && paused && t===0 ? 1.55 : t);
 }
 function tick(ms){
@@ -624,6 +720,9 @@ const impactCanvas = $('.entry-bubbles');
 const orbitalFrame = $('.star-frame');
 const starMatte = $('.star-matte');
 const orbit = $('.star-journey');
+const strait=$('.strait'), swimmer=$('.siren'), swimmerCtx=swimmer.getContext('2d');
+const returning=$('.returning-star'), returnCtx=returning.getContext('2d');
+const dragon=$('.dragon'), iris=$('.iris-light'), contact=$('#contact');
 
 const starCanvas = $('.star-dust');
 const impactContext = impactCanvas.getContext('2d');
@@ -654,11 +753,236 @@ function sizeFilmCanvas(canvas,ctx){
   ctx.setTransform(ratio,0,0,ratio,0,0);
 }
 
+// Carry the same warm centre through water and space. A zero-length tail
+// leaves a single point when it is resting on the horizon or in the iris.
+function spark(c,x,y,tx,ty,alpha,size){
+ if(alpha<=0)return;
+ c.save();c.translate(x,y);c.globalAlpha=clamp(alpha);
+ c.globalCompositeOperation='lighter';
+ const length=Math.hypot(tx,ty);
+ if(length>1){
+   const trail=c.createLinearGradient(-tx,-ty,0,0);
+   trail.addColorStop(0,'#60072400');
+   trail.addColorStop(.52,'#ac0b253e');
+   trail.addColorStop(.92,'#ff3d4fbb');
+   trail.addColorStop(1,'#ffe0bd');
+   c.strokeStyle=trail;c.lineCap='round';
+   c.beginPath();c.moveTo(-tx,-ty);c.lineTo(0,0);
+   c.lineWidth=size*1.45;c.stroke();
+   c.save();c.globalAlpha*=.16;c.lineWidth=4.5*size;c.stroke();c.restore();
+   for(let i=1;i<=10;i++){
+     const f=unit(i+11)*.87+.08, scatter=(1+8*f)*size;
+     const r=(1-.68*f)*(.6+unit(i+33))*size;
+     c.fillStyle='rgba(255,118,93,'+(.62*(1-f))+')';
+     c.beginPath();c.arc(-tx*f+Math.sin(i*6.7)*scatter,-ty*f+Math.cos(i*5.1)*scatter,r,0,tau);c.fill();
+   }
+ }
+ const glow=c.createRadialGradient(0,0,0,0,0,44*size);
+ glow.addColorStop(0,'#fff4cb');glow.addColorStop(.044,'#ffac90');
+ glow.addColorStop(.092,'#ff423eff');glow.addColorStop(.20,'#ff163774');
+ glow.addColorStop(.54,'#c600242a');glow.addColorStop(1,'#86001c00');
+ c.fillStyle=glow;c.fillRect(-44*size,-44*size,88*size,88*size);
+ c.fillStyle='#fff7e7';c.beginPath();c.arc(0,0,1.6*size,0,tau);c.fill();
+ c.restore();
+}
+
+// The camera overtakes the splash as the crest crosses it. Once underwater
+// it slows down and sinks towards the steps, away from the Archive copy.
+let seaLine=.54;
+function drawSunkenSpark(c,w,h,p){
+ const small=compact, approach=interval(0,.53,p), fall=interval(.43,.615,p);
+ const depth=interval(.56,.98,p);
+ const x=blend(splashX(w,h)-.035*w*approach,(small?.78:.496)*w,depth)
+          +.029*w*Math.sin(depth*PI);
+ const y=h*(seaLine+.006+.069*approach+(.378-seaLine-.075)*fall
+          +depth*(small?.27:.405));
+ const fade=interval(0,.045,p)*(1-interval(.913,1,p));
+ const foam=1-.88*interval(.49,.549,p)*(1-interval(.56,.628,p));
+ const speed=Math.sin(PI*depth);
+ const sz=Math.max(.81,Math.min(1.48,Math.min(w,h)/790));
+ spark(c,x,y,(small?.052:-.018)*w*speed,h*.049*speed,
+       fade*foam*(.62+.36*interval(.34,.71,p)),sz*(1+.09*Math.sin(p*42)));
+}
+
+// Calculate the pupil from the original 1983 × 793 artwork after CSS cover
+// cropping. The destination and its light use the very same pixel.
+let compact=false,eyeX=0,eyeInset=0,arrivalTop=0,orbitEnd=0;
+const spotRadius=116;
+function measureStar(){
+ const rect=dragon.getBoundingClientRect(), box=contact.getBoundingClientRect();
+ const css=getComputedStyle(dragon);
+ const factor=Math.max(rect.width/1983,rect.height/793);
+ const px=parseFloat(css.getPropertyValue('--crop-x'))/100;
+ const py=parseFloat(css.getPropertyValue('--crop-y'))/100;
+ const x=(rect.width-1983*factor)*px+1460*factor;
+ const y=(rect.height-793*factor)*py+430*factor;
+ iris.style.left=x+'px';iris.style.top=y+'px';
+ eyeX=rect.left+x;eyeInset=rect.top-box.top+y;
+ // Even with a short footer the meteor must be seated before the last scroll.
+ arrivalTop=Math.max(Math.max(viewportHeight,innerHeight)-box.height+13,
+             Math.min(.21*viewportHeight,.588*viewportHeight-eyeInset));
+ orbitEnd=box.top+scrollY;
+ const ratio=Math.min(2,devicePixelRatio||1),side=spotRadius*2;
+ returning.style.width=returning.style.height=side+'px';
+ returning.width=returning.height=Math.round(side*ratio);
+ returnCtx.setTransform(ratio,0,0,ratio,0,0);
+}
+function placeStar(x,y,tx,ty,alpha,size){
+ if(alpha<.002){returning.hidden=true;return}
+ const r=spotRadius;
+ returning.hidden=false;
+ returning.style.transform='translate3d('+(x-r).toFixed(2)+'px,'+(y-r).toFixed(2)+'px,0)';
+ returnCtx.clearRect(0,0,r*2,r*2);
+ spark(returnCtx,r,r,tx,ty,alpha,size);
+}
+function drawReturn(top){
+ const w=viewportWidth,h=viewportHeight, start=(scrollY+h-orbitStart)/h;
+ if(reduced.matches || start<=.6){
+   returning.hidden=true;
+   iris.style.setProperty('--iris','0');iris.classList.remove('landed');
+   return;
+ }
+ // Keep the trajectory outside the pictures and controls in Visual Archive.
+ const crossing=interval(.65,compact?1.29:1.405,start);
+ const onEdge=interval(.58,1,crossing);
+ const coast=interval(1.26,Math.max(1.35,(orbitEnd-orbitStart)/h+.39),start);
+ const lane=compact?.957:.962;
+ const enter=.60*h, f=clamp((enter-top)/Math.max(1,enter-arrivalTop));
+ const lock=interval(.91,.99,f);
+ iris.style.setProperty('--iris',String(lock));
+ iris.classList.toggle('landed',f>=1);
+ if(f>=1){returning.hidden=true;return}
+ const scale=Math.max(.8,Math.min(1.45,Math.min(w,h)/750));
+ const bend=interval(.20,.78,f),taper=1-interval(.73,.946,f);
+ const approach=interval(.06,.95,f);
+ const targetY=top+eyeInset;
+ const routeX=w*blend(compact?.45:.515,lane,crossing);
+ const x=blend(routeX,eyeX,bend);
+ const routeY=h*(.385+.076*crossing+.022*coast);
+ const y=blend(routeY,targetY,approach)-h*.064*Math.sin(PI*approach);
+ const flight=Math.sin(PI*crossing),turn=Math.sin(PI*bend);
+ const tx=(flight*53-turn*48)*scale;
+ const ty=(16+flight*11+turn*19-10*onEdge*(1-approach))*taper*scale;
+ const alpha=interval(.61,.824,start)*(1-lock)*(1-.4*onEdge*(1-approach));
+ placeStar(x,y,tx,ty,alpha,scale*(1.08-.38*onEdge+.62*approach));
+}
+
+// A distant swimmer, drawn as a shadow. The tail narrows along a travelling
+// curve, so the stroke reaches the flukes later than the hips.
+function merfolk(c,phase){
+ const silhouette='#00121d',edge='#041d29';
+ function shape(outline,colour=silhouette){
+   c.fillStyle=colour;c.fill(new Path2D(outline));
+ }
+ const sin=Math.sin,cos=Math.cos;
+ const angle=phase*tau,roll=sin(angle),follow=sin(angle-1.25);
+ const spine=u=>({
+    x:-180*u,
+    y:11*sin(PI*u)+9*u+Math.pow(u,1.36)*39*sin(angle-u*3.45)+6*roll*(1-u)
+ });
+ const left=[],right=[];
+ for(let i=0;i<=36;i++){
+   const u=i/36,p=spine(u),a=spine(Math.max(0,u-.01)),b=spine(u+.01);
+   const r=6+17*(1-interval(.08,.89,u))+1.15*sin(PI*u*2);
+   const rot=Math.atan2(a.y-b.y,a.x-b.x);
+   left.push([p.x+r*sin(rot),p.y-r*cos(rot)]);
+   right.push([p.x-r*sin(rot),p.y+r*cos(rot)]);
+ }
+ const end=spine(1),base=spine(.89);
+ c.save();c.translate(end.x,end.y);
+ c.rotate(.56*Math.atan2(base.y-end.y,base.x-end.x)+.17*sin(angle-4.15));
+ const high=-55+12*follow,low=48+13*follow;
+ // Two thin, ragged-edged lobes share the same peduncle.
+ shape('M6 -6 C-21 -8 -24 -35 -62 '+high+' Q-84 '+(high-8)+' -112 '+(high+4)+
+       ' C-77 '+(high+6)+' -78 -33 -53 -22 Q-70 -27 -76 -30 C-52 -12 -50 -18 -34 -6 Q-52 -11 -58 -9 Q-35 -4 -28 3 L0 7Z',edge);
+ shape('M5 -5 C-38 -13 -56 -48 -97 '+(high+3)+' Q-78 '+(high+8)+' -62 -27 Q-52 -15 -34 -6 C-53 -8 -55 13 -76 '+(low-1)+
+       ' Q-47 '+(low-4)+' -29 26 Q-15 9 6 6Z');
+ shape('M-7 3 Q-33 15 -46 29 Q-60 '+low+' -90 '+(low+6)+' Q-59 '+(low+9)+' -30 27 Q-36 39 -56 '+(low+7)+' C-16 40 -16 13 5 4Z',edge);
+ c.restore();
+ const fin=spine(.41);
+ c.save();c.translate(fin.x,fin.y);
+ c.rotate(Math.atan2(spine(.31).y-spine(.51).y,36));
+ shape('M34 -13 C10 -18 -15 -47 -55 -35 C-37 -35 -38 -24 -21 -20 L-45 -24 Q-21 -18 -21 -9 L20 1 Z',edge);
+ shape('M36 3 C27 21 9 36 -26 32 Q-4 40 11 33 Q-2 44 -18 44 Q23 44 40 16Z',edge);
+ c.restore();
+ c.fillStyle=silhouette;c.beginPath();c.moveTo(...left[0]);
+ for(const p of left)c.lineTo(...p);
+ for(let i=right.length-1;i>=0;i--)c.lineTo(...right[i]);
+ c.closePath();c.fill();
+
+ // Shoulder, far arm, wrist and fingers. The hand lags the arm's rotation.
+ c.save();c.translate(78,-26);c.rotate(.13*follow+.254);
+ shape('M-4 -10 Q15 -11 27 -7 L46 -6 C61 -11 69 -6 85 -6 L96 -10 Q100 -11 103 -10 L112 -8 Q114 -7 109 -7 L101 -7 L114 -5 Q115 -3 105 -3 L110 -2 Q108 0 99 -1 L95 -1 Q95 1 99 2 Q95 4 88 0 Q73 0 50 6 Q35 11 17 8 Q-3 10 -6 4 Z',edge);
+ c.restore();
+ // Continuous line of back and chest, neck and a face in profile.
+ shape('M-9 '+(-22+6*roll)+' Q17 '+(-24+roll*4)+' 32 -29 C50 -36 64 -51 83 -49 Q97 -47 101 -55 L119 -41 Q108 -33 111 -30 Q96 -29 86 -16 C72 -8 56 -12 42 0 Q31 13 19 '+(18+roll*5)+' Q8 '+(23+roll*6)+' -10 '+(22+6*roll)+'Z');
+ c.save();c.translate(116,-51);c.rotate(.07+.07*roll);
+ shape('M-19 3 C-26 -10 -14 -23 0 -21 Q15 -21 17 -8 L16 -4 L20 2 Q21 4 17 4 L16 7 L14 8 Q15 10 13 11 L12 14 Q12 20 1 16 L-15 13Z');
+ // Locks stream into separate, tapering tips.
+ shape('M16 -6 Q6 -11 4 -7 Q-2 -2 -12 1 Q-20 6 -33 -1 Q-47 -9 -60 -2 Q-57 -11 -47 -14 Q-36 -17 -24 -20 Q2 -31 12 -17 Q20 -11 20 -2Z');
+ for(let i=0;i<10;i++){
+   const a=-16+i*1.4, x=-44-unit(i+531)*52, y=a+9*sin(i*1.64+angle*.63)-13*unit(i+74);
+   const flick=y+11*sin(i+angle*.72-1.7)+8;
+   shape('M-5 '+a+' C-26 '+(a-15)+' '+(x*.49)+' '+(y+16)+' '+x+' '+flick+
+         ' C'+(x*.63)+' '+(y+24)+' -29 '+(a-6)+' -7 '+(a+9)+'Z',i<3?edge:silhouette);
+ }
+ c.restore();
+ // The nearer arm is swept back, partly framing the empty water below.
+ c.save();c.translate(73,-28);c.rotate(-.35+.14*roll);
+ shape('M-11 -7 Q-18 10 -28 23 C-38 29 -40 34 -53 40 Q-57 42 -65 42 Q-69 44 -62 45 L-74 54 Q-77 57 -71 55 L-65 52 L-72 58 Q-71 60 -65 56 L-58 51 Q-55 51 -50 46 C-37 41 -27 40 -18 34 Q-2 25 10 6 Q16 -12 0 -13Z');
+ c.restore();
+}
+
+let straitMid=0,shoalHeight=0;
+function measureSwimmer(){
+ const rect=swimmer.getBoundingClientRect();
+ const ratio=Math.min(devicePixelRatio||1,1.65,2200/viewportWidth);
+ straitMid=rect.top+scrollY+rect.height*.5;
+ shoalHeight=rect.height;
+ swimmer.width=Math.round(viewportWidth*ratio);
+ swimmer.height=Math.round(shoalHeight*ratio);
+ swimmerCtx.setTransform(ratio,0,0,ratio,0,0);
+}
+let lastSwim=-1;
+function swim(){
+ const h=viewportHeight,w=viewportWidth;
+ const f=reduced.matches?0:clamp((scrollY+.99*h-straitMid)/(.98*h));
+ if(f===lastSwim)return;
+ lastSwim=f;
+ const c=swimmerCtx;
+ c.clearRect(0,0,w,shoalHeight);
+ if(f<=0 || f>=1)return;
+ const visible=interval(.01,.31,f)*(1-interval(.67,1,f));
+ const p=blend(f,interval(0,1,f),.32), beat=1.58*p+.07;
+ const x=blend(.048,.942,p)*w;
+ const y=shoalHeight*(.55-.095*Math.sin(PI*p)+.021*Math.cos(beat*tau));
+ const length=Math.min(w*(compact?.55:.264),shoalHeight*2.02,530);
+ const scale=length*(.83+.17*Math.sin(PI*p))/480;
+ c.save();
+ c.translate(x,y);
+ c.scale(scale,scale);
+ c.rotate(.046+.09*Math.sin(beat*tau-.38));
+ // A few trapped bubbles trail off the two fins.
+ for(let i=0;i<24;i++){
+   const t=unit(i+200);
+   const bx=-155-225*t,by=7+49*Math.sin(i+beat*2.1)-54*t;
+   const r=.8+2.2*unit(i+420);
+   c.strokeStyle='rgba(171,231,239,'+(.30*(1-t))+')';
+   c.lineWidth=1.14;c.beginPath();c.arc(bx,by,r,0,tau);c.stroke();
+ }
+ merfolk(c,beat);
+ c.restore();
+ // Fade the whole silhouette as one so that overlapping joints stay hidden.
+ c.save();c.globalCompositeOperation='destination-in';
+ c.fillStyle='rgba(0,0,0,'+visible+')';c.fillRect(0,0,w,shoalHeight);c.restore();
+}
+
 function drawEntryBubbles(progress){
   if(!impactContext)return;
   const ctx=impactContext;
   const w=viewportWidth, h=viewportHeight;
   ctx.clearRect(0,0,w,h);
+  if(!reduced.matches && progress>0 && progress<1)drawSunkenSpark(ctx,w,h,progress);
   if(reduced.matches || progress<=.50 || progress>=.91)return;
   const phase=clamp((progress-.50)/.41);
   const density=interval(0,.26,phase)*(1-interval(.70,1,phase));
@@ -697,6 +1021,7 @@ function paintWaterline(progress){
 }
 
 function drawDive(progress){
+  submersion=progress;
   const quiet=reduced.matches;
   const approach=quiet?0:interval(0,.53,progress);
   const plunge=quiet?0:interval(.44,.67,progress);
@@ -724,7 +1049,8 @@ function drawDive(progress){
   }
   const arrival=quiet?1:interval(.63,.91,progress);
   templeMatte.style.opacity=arrival;
-  templeMatte.style.transform=quiet?'none':'translateY('+(1-arrival)*viewportHeight*.09+'px) scale('+(1+(1-arrival)*.08)+')';
+  // A shift smaller than the top overscan leaves no exposed edge.
+  templeMatte.style.transform=quiet?'none':'translateY('+(1-arrival)*viewportHeight*.031+'px) scale('+(1+(1-arrival)*.08)+')';
   subSurface.style.transform='translateY('+(-interval(.59,.93,progress)*viewportHeight*.09)+'px) scale(1.13)';
   const read=quiet?interval(.35,.79,progress):interval(.82,.985,progress);
   templeCopy.style.opacity=read;
@@ -771,13 +1097,15 @@ function drawSpace(position){
 }
 function renderPassage(){
   sectionFrame=0;
-  const contact=$('#contact');
-  const shadow=1-interval(.12,.85,1-contact.getBoundingClientRect().top/viewportHeight);
+  const contactTop=contact.getBoundingClientRect().top;
+  const shadow=1-interval(.12,.85,1-contactTop/viewportHeight);
   contact.style.setProperty('--shadow',reduced.matches ? '0':String(shadow));
   const dive=clamp(scrollY/Math.max(1,diveRange));
   const space=Math.max(0,Math.min(2,(scrollY+viewportHeight-orbitStart)/(viewportHeight*1.21)));
   if(dive!==previousDive){drawDive(dive);previousDive=dive}
   if(space!==previousSpace){drawSpace(space);previousSpace=space}
+  swim();
+  drawReturn(contactTop);
 }
 function requestPassage(){
   if(!sectionFrame)sectionFrame=requestAnimationFrame(renderPassage);
@@ -787,6 +1115,11 @@ function measurePassage(){
   viewportHeight=surface.clientHeight;
   diveRange=descent.offsetHeight-viewportHeight;
   orbitStart=orbit.getBoundingClientRect().top+scrollY;
+  compact=mobileLayout.matches || (viewportWidth<=700 && viewportWidth<=viewportHeight);
+  seaLine=parseFloat(getComputedStyle(surface).getPropertyValue('--line'))/100;
+  measureStar();
+  measureSwimmer();
+  lastSwim=-1;
   sizeFilmCanvas(impactCanvas,impactContext);
   sizeFilmCanvas(starCanvas,starContext);
   previousDive=previousSpace=-1;
@@ -799,6 +1132,10 @@ reduced.addEventListener('change',measurePassage);
 if('ResizeObserver' in window){
   const sectionSize=new ResizeObserver(measurePassage);
   sectionSize.observe(descent);
+  sectionSize.observe(strait);
+  sectionSize.observe(orbit);
+  sectionSize.observe(contact);
+  sectionSize.observe(dragon);
   sectionSize.observe($('#character'));
 }
 measurePassage();

@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030d15">
-<meta name="description" content="Sylus &amp; Ophelia — 진운과 류이화의 이야기와 작업을 담은 ABMIM의 개인 팬 아카이브.">
-<title>Sylus &amp; Ophelia — Beneath the Tides</title>
-<link rel="stylesheet" href="abyss/archive.css?v=guide2">
-<script src="abyss/archive.js?v=guide2" defer></script>
+<meta name="description" content="동류의 바다 · Sylus &amp; Ophelia — 진운과 류이화의 이야기와 작업을 담은 ABMIM의 비공식 개인 팬사이트.">
+<title>동류의 바다 · Sea of Kindred Spirits — Sylus × Ophelia</title>
+<script>
+// Keep the text readable even if the animation script fails to load.
+if ((!location.hash || location.hash === '#surface' || location.hash === '#top') &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.setAttribute('data-meteor', '');
+  setTimeout(() => document.documentElement.removeAttribute('data-meteor'), 6500);
+}
+</script>
+<link rel="stylesheet" href="abyss/archive.css?v=kindred2">
+<script src="abyss/archive.js?v=kindred2" defer></script>
 <link rel="stylesheet" href="abyss/character-charts.css">
 <script src="abyss/ehwa-data.js" defer></script>
 <script src="abyss/character-charts.js" defer></script>
@@ -51,8 +59,9 @@
    </div>
    <div class="opening-type">
    <div class="headline">
-    <h1 lang="en">Sylus<span><em>&amp;</em> <i>Ophelia.</i></span></h1>
-    <p class="caps">Personal Fan Archive</p>
+    <!-- 첫 화면 제목 -->
+    <h1 lang="en">Sea <em>of</em> <span><i>Kindred Spirits.</i></span></h1>
+    <p class="caps"><span>동류의 바다</span> <span lang="en">Sylus × Ophelia</span></p>
     <button type="button" class="guide-link" data-intro aria-haspopup="dialog" aria-controls="intro">교류 성향 <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button>
    </div>
    <div class="scenes" role="group" aria-label="바다 연출 선택">
@@ -75,6 +84,10 @@
    <canvas class="entry-bubbles" aria-hidden="true"></canvas>
   </section>
   <span id="about" tabindex="-1" aria-label="아카이브 소개"></span>
+ </div>
+ <!-- 신전과 이화 사이를 지나가는 인어의 그림자 -->
+ <div class="strait" aria-hidden="true">
+  <canvas class="siren"></canvas>
  </div>
  <section id="character" aria-labelledby="character-title">
   <div class="light"></div>
@@ -119,14 +132,37 @@
  </div>
 </main>
 <footer id="contact">
- <div class="dragon" role="img" aria-label="붉은 용의 눈동자에 은발의 진운이 등을 돌리고 선 모습이 비친다"></div>
+ <div class="contact-scene">
+ <div class="dragon" role="img" aria-label="붉은 용의 눈동자에 은발의 진운이 등을 돌리고 선 모습이 비친다">
+  <span class="iris-light" aria-hidden="true"></span>
+ </div>
  <div class="contact-text">
   <p class="caption caps">04 <b>/</b> Contact</p>
   <h2>Get in <em>touch.</em></h2>
   <a class="caps" href="https://x.com/ABMIM_GAME" target="_blank" rel="noopener noreferrer" aria-label="X에서 ABMIM 보기 (새 창)">X / Twitter <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
  </div>
- <div class="end caps"><span>ABMIM &nbsp;·&nbsp; Personal Fan Archive</span><a href="#surface">Back to surface <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+ </div>
+ <!-- 사이트 하단 크레딧 -->
+ <div class="credits">
+  <div>
+   <p lang="en" class="caps">Sylus × Ophelia</p>
+   <p lang="en">Unofficial &amp; Non-commercial Fan Site</p>
+  </div>
+  <div class="notice">
+   <p>본 사이트는 《러브앤딥스페이스》의 비공식 개인 팬사이트입니다.</p>
+   <p>원작 캐릭터 및 게임 내 이미지의 저작권은 각 권리자에게 있습니다.</p>
+  </div>
+  <div lang="en">
+   <p>Original Game © INFOLD PTE. LTD.</p>
+   <p>OC &amp; Web Design by ABMIM</p>
+  </div>
+ </div>
+ <div class="end caps" lang="en">
+  <a class="official" href="https://loveanddeepspace.infoldgames.com/ko-KR/home" target="_blank" rel="noopener noreferrer" aria-label="러브앤딥스페이스 공식 홈페이지 (새 창)">Official Website <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+  <a href="#surface">Back to surface <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+ </div>
 </footer>
+<canvas class="returning-star" aria-hidden="true" hidden></canvas>
 
 <dialog class="map" aria-label="나침반 메뉴">
  <button class="close" type="button" aria-label="나침반 닫기" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
@@ -184,6 +220,10 @@
   <section data-record aria-labelledby="profile-name">
    <h3 id="profile-name">류이화</h3>
    <p class="identity" lang="en">Ryu E-Hwa</p>
+   <div class="origins">
+    <p><strong>SYLUS · 진운</strong> <span lang="en">Original Character from Love and Deepspace</span></p>
+    <p><strong>OPHELIA · 류이화</strong> <span lang="en">Fan-created OC by ABMIM</span></p>
+   </div>
    <dl>
     <dt>나이</dt>
     <dd>만 21세</dd>
