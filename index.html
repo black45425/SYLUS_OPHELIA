@@ -19,6 +19,8 @@ if ((!location.hash || location.hash === '#surface' || location.hash === '#top')
 <link rel="stylesheet" href="abyss/character-charts.css">
 <script src="abyss/ehwa-data.js" defer></script>
 <script src="abyss/character-charts.js" defer></script>
+<link rel="stylesheet" href="abyss/memory-notes.css?v=1">
+<script src="abyss/memory-notes.js?v=1" defer></script>
 </head>
 <body id="top">
 <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -78,6 +80,7 @@ if ((!location.hash || location.hash === '#surface' || location.hash === '#top')
     <p class="caption caps">01 <b>/</b> About</p>
     <h2 id="about-title">Inside the<br><em>Archive.</em></h2>
     <button type="button" class="open-about caps" data-intro aria-haspopup="dialog" aria-controls="intro" aria-label="아카이브 소개와 교류 성향 읽기">Explore <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button type="button" class="open-about caps notes-link" aria-haspopup="dialog" aria-controls="notes" aria-label="메모리 감상록 열기">Memory Notes <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button>
    </div>
    </section>
    <div class="crest" aria-hidden="true"></div>
@@ -163,6 +166,24 @@ if ((!location.hash || location.hash === '#surface' || location.hash === '#top')
  </div>
 </footer>
 <canvas class="returning-star" aria-hidden="true" hidden></canvas>
+
+<!-- 감상록. 공개글은 abyss/public-notes.json 에서만 불러옵니다. 개인 글을 이 파일에 넣지 마세요. -->
+<dialog id="notes" aria-labelledby="notes-title">
+ <div class="mn-head">
+  <h2 lang="en" id="notes-title">Memory <em>Notes.</em></h2>
+  <div class="mn-tools">
+   <button type="button" id="mn-switch">
+    <svg viewBox="0 0 20 22" aria-hidden="true"><rect x="3" y="10" width="14" height="10" rx="2"/><path d="M6 10V7a4 4 0 1 1 8 0v3M10 14v2"/></svg>
+    <span>개인 메모</span>
+   </button>
+   <button class="close" type="button" aria-label="감상록 닫기" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+ </div>
+ <div class="mn-scroll">
+  <div id="mn-stage"></div>
+  <p id="mn-message" role="alert" hidden></p>
+ </div>
+</dialog>
 
 <dialog class="map" aria-label="나침반 메뉴">
  <button class="close" type="button" aria-label="나침반 닫기" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
